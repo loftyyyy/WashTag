@@ -1,17 +1,205 @@
-# washtag
+# WashTag
 
-A new Flutter project.
+WashTag is a Flutter + Firebase app for small neighborhood laundry shops in
+Davao City. Customers track an order by scanning a QR slip, without an account.
+Staff create orders, price by load, finalize a drying fee, take cash, and manage
+detergent, bleach, and softener inventory.
 
-## Getting Started
+## Stack
 
-This project is a starting point for a Flutter application.
+- Flutter (Android first), Dart
+- Firebase Authentication (email/password and Google), Cloud Firestore, Security Rules
+- `provider`, `go_router`
+- `mobile_scanner`, `image_picker`, `qr_flutter`, `pdf`, `printing`, `share_plus`, `intl`
+- No Cloud Functions, no push notifications, no online payments.
 
-A few resources to get you started if this is your first Flutter project:
+## Project layout
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+lib/
+  app/          theme, router
+  core/         models, services, utils, shared widgets
+  features/
+    customer/   home, scan, upload, tracking, not found
+    auth/       staff login
+    orders/     list, new order, softener picker, QR slip, details, fees
+    inventory/  list, item details, restock
+    reports/    daily summary
+    admin/      dashboard, staff accounts, add staff, settings
+test/           unit and widget tests
+firebase/       rules, indexes source, rules tests, seed script
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Firebase project
+
+The app is configured for the Firebase project **`washtag-b1212`**
+(`android/app/google-services.json` and `lib/firebase_options.dart` are
+committed). To use another project:
+
+```bash
+firebase login
+flutterfire configure --project=<your-project-id> --platforms=android
+```
+
+Then enable these sign-in providers in Firebase Console → Authentication:
+
+1. Email/Password (for accounts created by the seed script or by an admin).
+2. Google (the OAuth web client is set in `lib/core/services/auth_service.dart`;
+   override with `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` if you use another
+   project).
+
+The Android debug SHA-1 and SHA-256 are already registered on the project. If
+you use a different signing key, add its fingerprints:
+
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
+firebase apps:android:sha:create <appId> <SHA-1>
+```
+
+## Run locally with the Firebase Emulator Suite
+
+Requirements: Flutter, Node, Java, Firebase CLI, FlutterFire CLI.
+
+```bash
+flutter pub get
+cd firebase && npm install && cd ..
+
+# terminal 1
+firebase emulators:start --only auth,firestore
+
+# terminal 2 - first run only (creates admin, staff, settings, inventory)
+npm --prefix firebase run seed
+
+# terminal 3
+flutter run
+```
+
+Debug builds connect automatically:
+
+- Android emulator: `10.0.2.2:9099` (Auth) and `10.0.2.2:8080` (Firestore)
+- Desktop/web: `localhost`
+- Physical phone: pass your computer's LAN IP:
+  `flutter run --dart-define=EMULATOR_HOST=192.168.1.20`
+
+Emulator UI: <http://localhost:4000>
+
+Seeded demo accounts:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@washtag.app` | `admin12345` |
+| Staff | `staff@washtag.app` | `staff12345` |
+
+Change these passwords before using a real project. Admin-created staff sign in
+with Google; email/password accounts must also exist in Firebase Auth (the seed
+script creates the demo ones).
+
+## Seed a real Firebase project
+
+Download a service account JSON (Project settings → Service accounts), then:
+
+```bash
+$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\path\service-account.json"   # PowerShell
+npm --prefix firebase run seed:prod
+firebase deploy --only firestore:rules,firestore:indexes
+```
+
+The seed script only creates `settings/shop`, the public shop card, the first
+admin, a demo staff account, and inventory items that do not already exist. It
+also creates the auth accounts for the demo users.
+
+## Tests
+
+```bash
+flutter analyze
+flutter test
+
+# Firestore rules tests (starts and stops its own emulator;
+# stop a running emulator:start first to avoid the port clash)
+firebase emulators:exec --only firestore "npm --prefix firebase test"
+```
+
+Rules tests prove:
+
+- a visitor can `get` one `tracking/{token}` document but cannot list the collection,
+- expired tokens cannot be read,
+- visitors cannot read `orders`,
+- active staff can read/write orders and inventory, deactivated staff cannot,
+- staff cannot write settings or users; admin can,
+- orders cannot be created without a 32-char tracking token and cannot change it.
+
+## Demo script
+
+1. **Start** the emulators and seed data, then `flutter run`.
+2. **Customer home** opens without login. Tap **Shop staff? Log in**.
+3. Sign in as admin (`admin@washtag.app` / `admin12345`). The admin dashboard opens.
+4. Open **Orders → New order**. Enter a name and contact number, set weight to
+   **4.5 kg** (pill shows 1 load), choose **Downy x1**, tap
+   **Create order and QR slip**. The estimated total is **₱145**.
+5. On the QR slip, tap **Share as image** or **Print slip**. Tap **Done**.
+6. Open **Order details**. Tap **Add extra fee**, select
+   **Thick items drying fee ₱30**, and tap **Save and finalize price**.
+   The total becomes **₱175** and is locked.
+7. Tap **Mark as paid (cash)**, then move the order through
+   **Washing → Drying → Ready for pickup → Mark claimed**.
+8. To test the customer flow without a second phone: open the QR slip, take a
+   screenshot/save the shared image, then on the customer home use
+   **Upload QR code from gallery** and choose the slip image. The read-only
+   tracking screen opens with the live status and final total.
+   Alternatively, the QR URL (`https://washtag.app/t/<token>`) can be pasted
+   into a QR image generator and scanned with **Scan QR code**.
+9. Change a stage in Order details while the tracking screen is open to see the
+   update appear live (for the claimed state the price must be final and paid).
+10. **Inventory**: the 4.5 kg order deducted 100 ml detergent and 1 Downy pack.
+    Open **Inventory → Laundry detergent → Restock**, add 1000 ml, and check the
+    stock history. Use **Adjust count** to set an absolute count; both write a
+    stock movement.
+11. **Dashboard / Daily summary**: admin sees orders, cash collected, cash due,
+    low stock, orders by status, the last 7 days revenue bars, supplies used,
+    and can **Export** a CSV. Staff can open the same summary from the bar-chart
+    icon in the Orders header (export stays admin-only).
+12. **Settings**: edit the shop name, prices, softener brand prices, usage
+    rules/turnaround, and fee presets using the pencil icons.
+13. **Staff accounts**: add a staff email, deactivate/reactivate it. A
+    deactivated account is signed out and cannot read orders.
+
+## Business rules enforced in code
+
+- `loads = ceil(weightKg / maxKgPerLoad)`, minimum 1 when weight > 0. A partly
+  filled extra load is charged in full. Defaults ₱135 per load, 7 kg per load.
+- The total is final only after staff finalize it; afterwards fees and totals are
+  locked.
+- Claiming requires `priceFinal == true` and `paymentStatus == 'paid'`.
+- Cash only: `paymentNote` is always `cash_at_pickup`; there is no payment UI.
+- Customers never sign in. `tracking/{token}` is readable only by exact token
+  and cannot be listed.
+- Every order/tracking change is written in one transaction; order creation also
+  writes the counter, inventory deductions, and stock movements in that same
+  transaction.
+- Inventory quantities change only through restock/adjust/order transactions
+  that also write a `stockMovements` document.
+- Only pre-registered, active users can use staff/admin screens.
+
+## iOS
+
+An `ios/` project is included and FlutterFire generated iOS options for the
+same Firebase project. On macOS:
+
+```bash
+cd ios && pod install && cd ..
+flutter run -d <iphone>
+```
+
+The Google URL scheme and camera/photo usage descriptions are set in
+`ios/Runner/Info.plist`. iOS was not built or tested in this Windows
+environment; Android is the verified target.
+
+## Notes
+
+- The QR URL uses the placeholder domain `https://washtag.app/t/<token>`; it does
+  not need to resolve. The app extracts the token from the URL or a bare
+  32-char hex string.
+- `settings/shop` is staff-only. A sanitized `public/shop` document (name and
+  phone) powers the customer home and "Call shop".
+- Google sign-in requires the Google provider enabled plus the signing SHA-1.
+  Email/password works without Google.
