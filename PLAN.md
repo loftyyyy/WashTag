@@ -52,13 +52,13 @@ Source of truth: `context.md`. Build order follows section 11.
 - [x] Empty/loading/error states on all data screens.
 - [x] README setup + demo script; demo seed data.
 - [x] Full acceptance pass; `flutter analyze` clean; `flutter test` 29 passing.
-- [x] Rules tests 17 passing.
+- [x] Rules tests 18 passing.
 - [x] On-device smoke run (headless Android emulator): customer home, admin
   login, 4.5 kg + Downy order (₱145), fixed fee finalization (₱175), cash
   payment, claimed, QR upload tracking by token, inventory deduction, restock,
   daily summary, staff login with staff-only navigation.
 - [x] iOS platform folder and Firebase options added (not built on Windows).
-- [ ] Final commit.
+- [x] Final commits made; see `git log --oneline`.
 
 ## Notes
 

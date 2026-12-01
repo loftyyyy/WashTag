@@ -38,7 +38,9 @@ service cloud.firestore {
     // ---- Users -------------------------------------------------------------
     match /users/{userId} {
       allow get: if isAdmin()
-        || (isSignedIn() && userId == request.auth.token.email);
+        || (isSignedIn()
+          && (userId == request.auth.token.email
+            || userId == request.auth.uid));
       allow list: if isAdmin()
         || (isSignedIn() && resource.data.email == request.auth.token.email);
       allow create, delete: if isAdmin();

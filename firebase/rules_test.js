@@ -283,6 +283,14 @@ describe('settings and users security', () => {
     );
   });
 
+  it('lets a signed-in user check their own uid record', async () => {
+    const unknown = testEnv
+      .authenticatedContext('new-uid', { email: 'new@washtag.app' })
+      .firestore();
+    await assertSucceeds(unknown.doc('users/new-uid').get());
+    await assertFails(unknown.doc('users/admin@washtag.app').get());
+  });
+
   it('allows anyone to read the public shop card', async () => {
     await assertSucceeds(visitor().doc('public/shop').get());
   });
