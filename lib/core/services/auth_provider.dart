@@ -53,6 +53,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void _watchProfile(AppUser profile) {
+    _watchSub?.cancel();
     _watchSub = _service.watchProfile(profile).listen(
       (latest) {
         if (latest == null) return;
