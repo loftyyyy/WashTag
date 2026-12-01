@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "581614444950",
+    "project_id": "washtag-b1212",
+    "storage_bucket": "washtag-b1212.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:581614444950:android:1e10884a1d36da0edbbdb7",
+        "android_client_info": {
+          "package_name": "com.example.washtag"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "581614444950-8gk0l5qkraaver7r5m9803g29l1iacvc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.washtag",
+            "certificate_hash": "0552391ad0c77dd7a58b1d10043e5068f6bf7de2"
+          }
+        },
+        {
+          "client_id": "581614444950-ntbansioipg6q9c14mn9eimc2lt26793.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4nbTVFVnkvbCL57JGbCve9R35W092Tkc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "581614444950-ntbansioipg6q9c14mn9eimc2lt26793.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/theme.dart';
+import '../../core/models/order.dart';
+import '../../core/services/auth_provider.dart';
+import '../../core/services/order_service.dart';
+import '../../core/utils/formatters.dart';
+import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/staff_scaffold.dart';
+
+enum _OrderFilter { all, washing, ready, unpaid }
+
+class OrdersListScreen extends StatefulWidget {
+  const OrdersListScreen({super.key});
+
+  @override
+  State<OrdersListScreen> createState() => _OrdersListScreenState();
+}
+
+class _OrdersListScreenState extends State<OrdersListScreen> {
+  _OrderFilter _filter = _OrderFilter.all;
+
+  List<WashOrder> _applyFilter(List<WashOrder> orders) => switch (_filter) {
+        _OrderFilter.all => orders,
+        _OrderFilter.washing =>
+          orders.where((order) => order.status == OrderStatus.washing).toList(),
+        _OrderFilter.ready =>
+          orders.where((order) => order.status == OrderStatus.ready).toList(),
+        _OrderFilter.unpaid =>
+          orders.where((order) => order.paymentStatus == PaymentStatus.unpaid).toList(),
+      };
+
+  bool _isToday(DateTime? value) {
+    if (value == null) return false;
+    final now = DateTime.now();
+    return value.year == now.year &&
+        value.month == now.month &&
+        value.day == now.day;
+  }
+
+  Future<void> _nextStep(WashOrder order) async {
+    final next = order.status.next;
+    if (next == null) return;
+    try {
+      await context.read<OrderService>().updateStatus(
+            orderId: order.id,
+            newStatus: next,
+            actor: context.read<AuthProvider>().user!,
+          );
+    } on OrderException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAdmin = context.watch<AuthProvider>().isAdmin;
+    return StaffScaffold(
+      title: 'Orders',
+      actions: [
+        IconButton(
+          tooltip: 'Daily summary',
+          onPressed: () => context.push('/staff/summary'),
+          icon: const Icon(Icons.bar_chart),
+        ),
+        if (isAdmin)
+          TextButton.icon(
+            onPressed: () => context.push('/staff/new'),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('New order'),
+          ),
+        const SizedBox(width: 8),
+      ],
+      padded: false,
+      child: StreamBuilder<List<WashOrder>>(
+        stream: context.read<OrderService>().watchOrders(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const LoadingView();
+          }
+          if (snapshot.hasError) {
+            return ErrorView(
+              message: 'Could not load orders. Check your connection.',
+              onRetry: () => setState(() {}),
+            );
+          }
+          final orders = snapshot.data ?? const <WashOrder>[];
+          final today = orders.where((order) => _isToday(order.createdAt));
+          final loads = today.fold(0, (acc, order) => acc + order.loads);
+          final cash = today
+              .where((order) => order.paymentStatus == PaymentStatus.paid)
+              .fold(0, (acc, order) => acc + order.total);
+          final visible = _applyFilter(orders);
+
+          return ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'Today',
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(width: 8),
+                  const AppPill('Live', tone: AppPillTone.success),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatCard(label: 'Orders', value: '${today.length}'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatCard(label: 'Loads', value: '$loads'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatCard(
+                      label: 'Cash',
+                      value: formatPeso(cash),
+                      accent: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final filter in _OrderFilter.values)
+                    ChoiceChip(
+                      label: Text(switch (filter) {
+                        _OrderFilter.all => 'All',
+                        _OrderFilter.washing => 'Washing',
+                        _OrderFilter.ready => 'Ready',
+                        _OrderFilter.unpaid => 'Unpaid',
+                      }),
+                      selected: _filter == filter,
+                      onSelected: (_) => setState(() => _filter = filter),
+                      showCheckmark: false,
+                      labelStyle: TextStyle(
+                        color: _filter == filter
+                            ? AppColors.accentText
+                            : AppColors.muted,
+                        fontWeight: _filter == filter
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (visible.isEmpty)
+                EmptyView(
+                  title: 'No orders here yet',
+                  message: isAdmin
+                      ? 'Tap New order to create the first one.'
+                      : 'Create an order from the New order tab.',
+                  icon: Icons.receipt_long_outlined,
+                )
+              else
+                for (final order in visible) ...[
+                  _OrderCard(order: order, onNext: () => _nextStep(order)),
+                  const SizedBox(height: 12),
+                ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({required this.order, required this.onNext});
+
+  final WashOrder order;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final next = order.status.next;
+    return AppCard(
+      onTap: () => context.push('/staff/orders/${order.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                '#${order.orderNumber}',
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  order.customerName,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.muted),
+                ),
+              ),
+              AppPill(
+                order.paymentStatus == PaymentStatus.paid ? 'Paid' : 'Unpaid',
+                tone: order.paymentStatus == PaymentStatus.paid
+                    ? AppPillTone.success
+                    : AppPillTone.warning,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                '${formatWeight(order.weightKg)} kg · ${formatLoads(order.loads)}',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: AppColors.muted),
+              ),
+              const Spacer(),
+              Text(
+                '${order.priceFinal ? '' : 'est. '}${formatPeso(order.priceFinal ? order.total : order.estimatedTotal)}',
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              OrderStatusPill(status: order.status),
+              const Spacer(),
+              if (next != null)
+                SizedBox(
+                  height: 40,
+                  child: FilledButton(
+                    onPressed: onNext,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    child: Text(
+                      next == OrderStatus.claimed ? 'Mark claimed' : 'Start ${next.shortLabel.toLowerCase()}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  'Done',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: AppColors.muted),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
