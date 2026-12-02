@@ -21,6 +21,17 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  late final Stream<List<InventoryItem>> _brandsStream;
+  bool _streamsReady = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamsReady) return;
+    _streamsReady = true;
+    _brandsStream = context.read<InventoryService>().watchItems();
+  }
+
   Future<void> _openEditor({
     required String title,
     required List<Widget> children,
@@ -383,7 +394,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<SettingsProvider>();
     final settings = provider.settings;
-    final inventory = context.read<InventoryService>();
     return StaffScaffold(
       title: 'Settings',
       showBack: true,
@@ -424,7 +434,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 4),
                       StreamBuilder<List<InventoryItem>>(
-                        stream: inventory.watchItems(),
+                        stream: _brandsStream,
                         builder: (context, snapshot) {
                           final brands = (snapshot.data ?? const <InventoryItem>[])
                               .where((item) =>

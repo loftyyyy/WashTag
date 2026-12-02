@@ -25,8 +25,18 @@ class _AddFeeScreenState extends State<AddFeeScreen> {
   final _customLabel = TextEditingController();
   final _customAmount = TextEditingController();
   final Set<String> _selectedPresets = {};
+  late final Stream<WashOrder?> _orderStream;
+  bool _streamReady = false;
   bool _initializedFor = false;
   bool _saving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamReady) return;
+    _streamReady = true;
+    _orderStream = context.read<OrderService>().watchOrder(widget.orderId);
+  }
 
   @override
   void dispose() {
@@ -115,7 +125,7 @@ class _AddFeeScreenState extends State<AddFeeScreen> {
       showBack: true,
       showNav: false,
       child: StreamBuilder<WashOrder?>(
-        stream: context.read<OrderService>().watchOrder(widget.orderId),
+        stream: _orderStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView();

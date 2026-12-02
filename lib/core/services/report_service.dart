@@ -109,22 +109,30 @@ class ReportService {
     final weekStart = start.subtract(const Duration(days: 6));
 
     final results = await Future.wait([
-      ordersForDay(day),
       _db
           .collection('orders')
-          .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(weekStart))
+          .where('createdAt',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(weekStart))
           .where('createdAt', isLessThan: Timestamp.fromDate(end))
           .orderBy('createdAt')
           .get(),
       _inventory.getItems(),
     ]);
 
-    final orders = results[0] as List<WashOrder>;
     final weekSnapshot =
-        results[1] as QuerySnapshot<Map<String, dynamic>>;
-    final items = results[2] as List<InventoryItem>;
+        results[0] as QuerySnapshot<Map<String, dynamic>>;
+    final items = results[1] as List<InventoryItem>;
     final weekOrders =
         weekSnapshot.docs.map(WashOrder.fromDoc).toList(growable: false);
+    final orders = weekOrders
+        .where((order) {
+          final createdAt = order.createdAt;
+          return createdAt != null &&
+              !createdAt.isBefore(start) &&
+              createdAt.isBefore(end);
+        })
+        .toList()
+      ..sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
 
     final revenue = <String, int>{};
     for (final order in weekOrders) {
@@ -142,8 +150,7 @@ class ReportService {
       return DayRevenue(date, revenue[dateKey(date)] ?? 0);
     });
 
-    final supplies = <SupplyUse>[];
-    for (final item in items) {
+    final supplies = (await Future.wait(items.map((item) async {
       final movements = await _db
           .collection('inventoryItems')
           .doc(item.id)
@@ -158,12 +165,11 @@ class ReportService {
           used += -movement.delta;
         }
       }
-      if (used > 0) {
-        supplies.add(
-          SupplyUse(name: item.name, category: item.category, amount: used),
-        );
-      }
-    }
+      if (used <= 0) return null;
+      return SupplyUse(name: item.name, category: item.category, amount: used);
+    })))
+        .whereType<SupplyUse>()
+        .toList(growable: false);
 
     return DailySummaryData(
       day: day,
@@ -182,14 +188,19 @@ class ReportService {
   }
 
   Future<DashboardData> loadDashboard() async {
-    final today = await ordersForDay(DateTime.now());
-    final all = await _db
-        .collection('orders')
-        .orderBy('createdAt', descending: true)
-        .limit(200)
-        .get();
+    final results = await Future.wait([
+      ordersForDay(DateTime.now()),
+      _db
+          .collection('orders')
+          .orderBy('createdAt', descending: true)
+          .limit(200)
+          .get(),
+      _inventory.getItems(),
+    ]);
+    final today = results[0] as List<WashOrder>;
+    final all = results[1] as QuerySnapshot<Map<String, dynamic>>;
+    final items = results[2] as List<InventoryItem>;
     final allOrders = all.docs.map(WashOrder.fromDoc).toList(growable: false);
-    final items = await _inventory.getItems();
     final statusCounts = <OrderStatus, int>{
       for (final status in OrderStatus.values) status: 0,
     };

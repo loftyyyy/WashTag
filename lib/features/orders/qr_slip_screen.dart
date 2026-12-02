@@ -32,7 +32,17 @@ class QrSlipScreen extends StatefulWidget {
 
 class _QrSlipScreenState extends State<QrSlipScreen> {
   final _slipKey = GlobalKey();
+  late final Stream<WashOrder?> _orderStream;
+  bool _streamReady = false;
   bool _sharing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamReady) return;
+    _streamReady = true;
+    _orderStream = context.read<OrderService>().watchOrder(widget.orderId);
+  }
 
   String _url(WashOrder order) =>
       TrackingTokenService.trackingUrl(order.trackingToken);
@@ -135,7 +145,7 @@ class _QrSlipScreenState extends State<QrSlipScreen> {
       appBar: AppBar(title: const Text('QR slip')),
       body: SafeArea(
         child: StreamBuilder<WashOrder?>(
-          stream: context.read<OrderService>().watchOrder(widget.orderId),
+          stream: _orderStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const LoadingView();

@@ -29,6 +29,7 @@ class _RestockScreenState extends State<RestockScreen> {
   final _reorder = TextEditingController(text: '10');
   final _price = TextEditingController(text: '10');
   final _usage = TextEditingController();
+  late final Stream<List<InventoryItem>> _itemsStream;
   InventoryCategory _category = InventoryCategory.detergent;
   bool _saving = false;
 
@@ -37,6 +38,7 @@ class _RestockScreenState extends State<RestockScreen> {
     super.didChangeDependencies();
     if (_initialized) return;
     _initialized = true;
+    _itemsStream = context.read<InventoryService>().watchItems();
     final extra = GoRouterState.of(context).extra;
     if (extra is String) _selectedId = extra;
     final settings = context.read<SettingsProvider>().settings;
@@ -152,7 +154,7 @@ class _RestockScreenState extends State<RestockScreen> {
       showBack: true,
       showNav: false,
       child: StreamBuilder<List<InventoryItem>>(
-        stream: context.read<InventoryService>().watchItems(),
+        stream: _itemsStream,
         builder: (context, snapshot) {
           final items = snapshot.data ?? const <InventoryItem>[];
           final matches = _selectedId == null

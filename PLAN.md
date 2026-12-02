@@ -87,3 +87,6 @@ Source of truth: `context.md`. Build order follows section 11.
   buttons kept for fine steps.
 - README documents Firestore paths and the emulator/real-project data split;
   no local orders database exists.
+- Performance pass: orders list uses lazy `ListView.builder`; details, fee,
+  restock, settings, and QR-slip screens cache their Firestore streams; daily
+  summary and dashboard queries run in parallel. `flutter test` has 39 tests.

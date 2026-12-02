@@ -112,84 +112,98 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
               .fold(0, (acc, order) => acc + order.total);
           final visible = _applyFilter(orders);
 
-          return ListView(
+          return ListView.builder(
             padding: const EdgeInsets.all(24),
-            children: [
-              Row(
-                children: [
-                  Text(
-                    'Today',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 8),
-                  const AppPill('Live', tone: AppPillTone.success),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: StatCard(label: 'Orders', value: '${today.length}'),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: StatCard(label: 'Loads', value: '$loads'),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Cash',
-                      value: formatPeso(cash),
-                      accent: true,
+            itemCount: visible.isEmpty ? 1 : visible.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Today',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 8),
+                        const AppPill('Live', tone: AppPillTone.success),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final filter in _OrderFilter.values)
-                    ChoiceChip(
-                      label: Text(switch (filter) {
-                        _OrderFilter.all => 'All',
-                        _OrderFilter.washing => 'Washing',
-                        _OrderFilter.ready => 'Ready',
-                        _OrderFilter.unpaid => 'Unpaid',
-                      }),
-                      selected: _filter == filter,
-                      onSelected: (_) => setState(() => _filter = filter),
-                      showCheckmark: false,
-                      labelStyle: TextStyle(
-                        color: _filter == filter
-                            ? AppColors.accentText
-                            : AppColors.muted,
-                        fontWeight: _filter == filter
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatCard(
+                            label: 'Orders',
+                            value: '${today.length}',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: StatCard(label: 'Loads', value: '$loads'),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: StatCard(
+                            label: 'Cash',
+                            value: formatPeso(cash),
+                            accent: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final filter in _OrderFilter.values)
+                          ChoiceChip(
+                            label: Text(switch (filter) {
+                              _OrderFilter.all => 'All',
+                              _OrderFilter.washing => 'Washing',
+                              _OrderFilter.ready => 'Ready',
+                              _OrderFilter.unpaid => 'Unpaid',
+                            }),
+                            selected: _filter == filter,
+                            onSelected: (_) => setState(() => _filter = filter),
+                            showCheckmark: false,
+                            labelStyle: TextStyle(
+                              color: _filter == filter
+                                  ? AppColors.accentText
+                                  : AppColors.muted,
+                              fontWeight: _filter == filter
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    if (visible.isEmpty)
+                      EmptyView(
+                        title: 'No orders here yet',
+                        message: isAdmin
+                            ? 'Tap New order to create the first one.'
+                            : 'Create an order from the New order tab.',
+                        icon: Icons.receipt_long_outlined,
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (visible.isEmpty)
-                EmptyView(
-                  title: 'No orders here yet',
-                  message: isAdmin
-                      ? 'Tap New order to create the first one.'
-                      : 'Create an order from the New order tab.',
-                  icon: Icons.receipt_long_outlined,
-                )
-              else
-                for (final order in visible) ...[
-                  _OrderCard(order: order, onNext: () => _nextStep(order)),
-                  const SizedBox(height: 12),
-                ],
-            ],
+                  ],
+                );
+              }
+              final order = visible[index - 1];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _OrderCard(
+                  order: order,
+                  onNext: () => _nextStep(order),
+                ),
+              );
+            },
           );
         },
       ),

@@ -22,6 +22,19 @@ class OrderDetailsScreen extends StatefulWidget {
 
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   bool _busy = false;
+  late final Stream<WashOrder?> _orderStream;
+  late final Stream<List<StatusHistoryEntry>> _historyStream;
+  bool _streamsReady = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamsReady) return;
+    _streamsReady = true;
+    final service = context.read<OrderService>();
+    _orderStream = service.watchOrder(widget.orderId);
+    _historyStream = service.watchHistory(widget.orderId);
+  }
 
   Future<void> _run(Future<void> Function() action, {String? success}) async {
     setState(() => _busy = true);
@@ -127,7 +140,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<WashOrder?>(
-      stream: context.read<OrderService>().watchOrder(widget.orderId),
+      stream: _orderStream,
       builder: (context, snapshot) {
         final order = snapshot.data;
         final title = order == null ? 'Order details' : 'Order #${order.orderNumber}';
@@ -378,7 +391,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         const SectionTitle('Status history'),
         const SizedBox(height: 8),
         StreamBuilder<List<StatusHistoryEntry>>(
-          stream: context.read<OrderService>().watchHistory(order.id),
+          stream: _historyStream,
           builder: (context, historySnapshot) {
             final history = historySnapshot.data ?? const <StatusHistoryEntry>[];
             if (history.isEmpty) {
