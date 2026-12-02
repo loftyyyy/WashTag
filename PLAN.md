@@ -66,3 +66,11 @@ Source of truth: `context.md`. Build order follows section 11.
 - An Android AVD `washtag` was created locally for verification (not committed).
 - Emulator Suite auth/firestore are running locally for the smoke test.
 - iOS was generated but cannot be built on Windows; Android is verified.
+
+## Post-build fixes
+
+- Physical-device debug builds now use real Firebase; only simulators use host
+  emulators unless `EMULATOR_HOST` is set. This fixes Google sign-in reporting a
+  false network error.
+- Unregistered Google accounts are signed out of both Firebase and Google and
+  get a message naming the rejected email. `flutter test` now has 35 tests.

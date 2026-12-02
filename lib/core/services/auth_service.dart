@@ -104,9 +104,10 @@ class AuthService {
   Future<AppUser> resolveProfile(User user) async {
     final email = user.email?.toLowerCase();
     if (email == null || email.isEmpty) {
-      await _auth.signOut();
+      await signOut();
       throw const AuthFailure(
-        "Your account hasn't been added by an admin.",
+        'This account has no email address and is not registered as staff. '
+        'Ask an admin to add it.',
       );
     }
 
@@ -128,19 +129,25 @@ class AuthService {
           if (query.docs.isNotEmpty) record = query.docs.first;
         }
       }
-    } on FirebaseException catch (error) {
-      await _auth.signOut();
-      throw AuthFailure('Could not check your account: ${error.message}');
+    } on FirebaseException {
+      await signOut();
+      throw const AuthFailure(
+        'Could not verify staff access. Check your connection and '
+        'Firestore rules, then try again.',
+      );
     }
 
     if (record == null || !record.exists) {
-      await _auth.signOut();
-      throw const AuthFailure("Your account hasn't been added by an admin.");
+      await signOut();
+      throw AuthFailure(
+        'The account $email is not registered as staff. '
+        'Ask an admin to add it.',
+      );
     }
 
     final profile = AppUser.fromDoc(record);
     if (!profile.active) {
-      await _auth.signOut();
+      await signOut();
       throw const AuthFailure(
         'Your account has been deactivated. Ask an admin to reactivate it.',
       );

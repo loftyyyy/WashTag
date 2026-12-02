@@ -37,6 +37,13 @@
             {
               "client_id": "581614444950-ntbansioipg6q9c14mn9eimc2lt26793.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "581614444950-j8dg9pkucv090rcvle4q0qf8p54n9jj3.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.washtag"
+              }
             }
           ]
         }

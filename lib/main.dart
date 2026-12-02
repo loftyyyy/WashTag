@@ -1,8 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
 import 'app/router.dart';
@@ -14,7 +15,24 @@ import 'core/services/order_service.dart';
 import 'core/services/report_service.dart';
 import 'core/services/settings_service.dart';
 import 'core/services/staff_service.dart';
+import 'core/utils/emulator_host.dart';
 import 'firebase_options.dart';
+
+Future<bool?> _isPhysicalDevice() async {
+  if (kIsWeb) return null;
+  try {
+    final info = DeviceInfoPlugin();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return (await info.androidInfo).isPhysicalDevice;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return (await info.iosInfo).isPhysicalDevice;
+    }
+  } catch (_) {
+    // Treat an unknown device as physical; never point it at host-localhost.
+  }
+  return null;
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,13 +40,16 @@ Future<void> main() async {
 
   if (kDebugMode) {
     const hostOverride = String.fromEnvironment('EMULATOR_HOST');
-    final host = hostOverride.isNotEmpty
-        ? hostOverride
-        : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android
-            ? '10.0.2.2'
-            : 'localhost');
-    await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-    FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+    final host = resolveEmulatorHost(
+      override: hostOverride,
+      isWeb: kIsWeb,
+      platform: defaultTargetPlatform,
+      isPhysicalDevice: await _isPhysicalDevice(),
+    );
+    if (host != null) {
+      await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+      FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+    }
   }
 
   final firestore = FirebaseFirestore.instance;

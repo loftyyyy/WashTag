@@ -74,12 +74,17 @@ npm --prefix firebase run seed
 flutter run
 ```
 
-Debug builds connect automatically:
+Debug builds pick their backend automatically:
 
 - Android emulator: `10.0.2.2:9099` (Auth) and `10.0.2.2:8080` (Firestore)
-- Desktop/web: `localhost`
-- Physical phone: pass your computer's LAN IP:
+- iOS simulator, desktop, web: `localhost`
+- Physical phone: the real Firebase project, because emulator host addresses do
+  not reach your computer. To test against host emulators from a phone, pass
+  your computer's LAN IP:
   `flutter run --dart-define=EMULATOR_HOST=192.168.1.20`
+
+A physical device using the real project needs the real project seeded and the
+Firestore rules deployed (see below).
 
 Emulator UI: <http://localhost:4000>
 

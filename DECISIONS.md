@@ -50,14 +50,32 @@ by this app. Bundled fonts also work offline and need no runtime download.
 **Alternatives:** Pin an older `google_fonts`; import `material_ui` throughout.
 Section 9 explicitly allows a bundled asset.
 
-## Debug builds force the Firebase Emulator Suite
+## Staff access is checked after every sign-in
 
-**Decision:** In `kDebugMode`, Auth uses port 9099 and Firestore uses port 8080,
-with host `10.0.2.2` on Android and `localhost` elsewhere. `EMULATOR_HOST`
-overrides the host for physical devices. Release builds use the real project.
+**Decision:** After Firebase Auth succeeds, `AuthService.resolveProfile` requires
+a matching `users/{email}` (or linked `users/{uid}`) record with `active == true`.
+A missing record signs out both Firebase and Google, then shows: “The account
+<email> is not registered as staff. Ask an admin to add it.”
 
-**Reason:** The project must be demonstrable and testable offline; production
-builds must not depend on a local emulator.
+**Reason:** Firebase Auth accepts any Google account; the users collection is
+the only source of staff authorization. Checking after sign-in is the earliest
+point where rules allow the query.
+
+**Alternatives:** Pre-check the email before Google sign-in (requires public
+read access to users, which leaks account existence), or rely on Firestore
+rules alone (leaves a signed-in but unusable session).
+
+## Debug builds use emulators only on simulators
+
+**Decision:** In `kDebugMode`, Auth uses port 9099 and Firestore port 8080 with
+host `10.0.2.2` on an Android emulator, `localhost` on an iOS simulator/desktop/
+web, and the real Firebase project on physical devices. `EMULATOR_HOST`
+overrides the host when a physical device must reach host emulators.
+
+**Reason:** `10.0.2.2` and `localhost` only exist inside an emulator/simulator.
+Physical-device debug builds previously hit an unreachable Auth backend and
+reported a misleading network error. Physical devices must use real Firebase by
+default; production builds always do.
 
 ## `Other brand` softener is not inventory-tracked
 
