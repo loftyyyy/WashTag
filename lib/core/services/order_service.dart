@@ -5,6 +5,7 @@ import '../models/inventory.dart';
 import '../models/order.dart';
 import '../models/shop_settings.dart';
 import '../models/tracking_order.dart';
+import '../utils/date_validation.dart';
 import '../utils/masking.dart';
 import 'pricing_service.dart';
 import 'token_service.dart';
@@ -72,6 +73,9 @@ class OrderService {
     }
     if (weightKg <= 0) {
       throw const OrderException('Weight must be greater than zero.');
+    }
+    if (isPastPickup(estimatedReadyAt)) {
+      throw const OrderException('Pickup estimate must be in the future.');
     }
 
     final token = _tokens.generate();
@@ -303,11 +307,15 @@ class OrderService {
   Future<WashOrder> updateEstimatedReadyAt({
     required String orderId,
     required DateTime estimatedReadyAt,
-  }) =>
-      _mutate(
-        orderId,
-        (current) => current.copyWith(estimatedReadyAt: estimatedReadyAt),
-      );
+  }) async {
+    if (isPastPickup(estimatedReadyAt)) {
+      throw const OrderException('Pickup estimate must be in the future.');
+    }
+    return _mutate(
+      orderId,
+      (current) => current.copyWith(estimatedReadyAt: estimatedReadyAt),
+    );
+  }
 
   Future<WashOrder> _mutate(
     String orderId,

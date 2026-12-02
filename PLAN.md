@@ -73,4 +73,11 @@ Source of truth: `context.md`. Build order follows section 11.
   emulators unless `EMULATOR_HOST` is set. This fixes Google sign-in reporting a
   false network error.
 - Unregistered Google accounts are signed out of both Firebase and Google and
-  get a message naming the rejected email. `flutter test` now has 35 tests.
+  get a message naming the rejected email. `flutter test` now has 38 tests.
+- Staff screens have a log-out action in the app bar.
+- Inventory streams are cached per screen so softener quantity steppers and
+  weight changes do not reload the list.
+- Past pickup estimates are rejected in both UI and `OrderService`.
+- Adjust-count dialog owns its controllers; inventory adjustment no longer
+  disposes text controllers while the dialog is still mounted.
+- Page headings and app-bar titles are larger through the shared theme.

@@ -58,6 +58,7 @@ Future<CreatedOrder> createSampleOrder(
   List<SoftenerLine> softener = const [
     SoftenerLine(itemId: 'downy', brandName: 'Downy', qty: 1, unitPrice: 10),
   ],
+  DateTime? estimatedReadyAt,
 }) =>
     service.createOrder(
       customerName: 'Maria Santos',
@@ -66,7 +67,8 @@ Future<CreatedOrder> createSampleOrder(
       bleach: false,
       foldPack: false,
       softener: softener,
-      estimatedReadyAt: DateTime.now().add(const Duration(hours: 24)),
+      estimatedReadyAt: estimatedReadyAt ??
+          DateTime.now().add(const Duration(hours: 24)),
       settings: ShopSettings.defaults,
       actor: actor,
     );
@@ -260,9 +262,30 @@ void main() {
     expect(order.status, OrderStatus.received);
   });
 
+  test('rejects a past pickup estimate', () async {
+    await expectLater(
+      createSampleOrder(
+        service,
+        estimatedReadyAt: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
+      throwsA(isA<OrderException>()),
+    );
+  });
+
+  test('rejects updating pickup to a past time', () async {
+    final created = await createSampleOrder(service);
+    await expectLater(
+      service.updateEstimatedReadyAt(
+        orderId: created.orderId,
+        estimatedReadyAt: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
+      throwsA(isA<OrderException>()),
+    );
+  });
+
   test('pickup estimate updates flow to the tracking doc', () async {
     final created = await createSampleOrder(service);
-    final readyAt = DateTime(2026, 12, 5, 17, 0);
+    final readyAt = DateTime.now().add(const Duration(days: 2));
     await service.updateEstimatedReadyAt(
       orderId: created.orderId,
       estimatedReadyAt: readyAt,

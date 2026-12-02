@@ -39,16 +39,24 @@ ThemeData buildAppTheme() {
     bodyColor: AppColors.ink,
     displayColor: AppColors.ink,
   );
+  final headings = textTheme.copyWith(
+    headlineMedium: textTheme.headlineMedium
+        ?.copyWith(fontSize: 32, height: 1.15, fontWeight: FontWeight.w600),
+    headlineSmall: textTheme.headlineSmall
+        ?.copyWith(fontSize: 26, height: 1.2, fontWeight: FontWeight.w600),
+    titleLarge: textTheme.titleLarge
+        ?.copyWith(fontSize: 24, fontWeight: FontWeight.w600),
+  );
 
   return base.copyWith(
-    textTheme: textTheme,
+    textTheme: headings,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       iconTheme: const IconThemeData(color: AppColors.ink),
-      titleTextStyle: textTheme.titleLarge?.copyWith(
+      titleTextStyle: headings.titleLarge?.copyWith(
         fontWeight: FontWeight.w600,
         color: AppColors.ink,
       ),

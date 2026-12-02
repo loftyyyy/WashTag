@@ -21,6 +21,7 @@ class _SoftenerPickerScreenState extends State<SoftenerPickerScreen> {
   final Map<String, int> _quantities = {};
   final _otherName = TextEditingController();
   final _otherPrice = TextEditingController();
+  late Stream<List<InventoryItem>> _itemsStream;
   int _otherQty = 0;
   bool _initialized = false;
 
@@ -29,6 +30,7 @@ class _SoftenerPickerScreenState extends State<SoftenerPickerScreen> {
     super.didChangeDependencies();
     if (_initialized) return;
     _initialized = true;
+    _itemsStream = context.read<InventoryService>().watchItems();
     final extra = GoRouterState.of(context).extra;
     if (extra is List<SoftenerLine>) {
       for (final line in extra) {
@@ -106,7 +108,7 @@ class _SoftenerPickerScreenState extends State<SoftenerPickerScreen> {
       appBar: AppBar(title: const Text('Choose fabric softener')),
       body: SafeArea(
         child: StreamBuilder<List<InventoryItem>>(
-          stream: context.read<InventoryService>().watchItems(),
+          stream: _itemsStream,
           builder: (context, snapshot) {
             final items = (snapshot.data ?? const <InventoryItem>[])
                 .where((item) => item.category == InventoryCategory.softener)

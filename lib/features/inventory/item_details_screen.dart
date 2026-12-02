@@ -21,75 +21,33 @@ class ItemDetailsScreen extends StatefulWidget {
 }
 
 class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
+  late final Stream<InventoryItem?> _itemStream;
+  late final Stream<List<StockMovement>> _movementsStream;
+  bool _streamsReady = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamsReady) return;
+    _streamsReady = true;
+    final inventory = context.read<InventoryService>();
+    _itemStream = inventory.watchItem(widget.itemId);
+    _movementsStream = inventory.watchMovements(widget.itemId);
+  }
+
   Future<void> _adjust(InventoryItem item) async {
-    final quantity = TextEditingController(
-      text: item.quantity % 1 == 0
-          ? item.quantity.round().toString()
-          : item.quantity.toStringAsFixed(1),
-    );
-    final note = TextEditingController();
-    final saved = await showDialog<bool>(
+    final result = await showDialog<_AdjustResult>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Adjust ${item.name}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: quantity,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-              ],
-              decoration: InputDecoration(
-                labelText: 'New count (${item.unit})',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: note,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                hintText: 'e.g. Physical count',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Save count'),
-          ),
-        ],
-      ),
+      builder: (_) => _AdjustCountDialog(item: item),
     );
-    if (saved != true || !mounted) {
-      quantity.dispose();
-      note.dispose();
-      return;
-    }
-    final value = double.tryParse(quantity.text.trim());
-    final noteText = note.text.trim();
-    quantity.dispose();
-    note.dispose();
-    if (value == null || value < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid count.')),
-      );
-      return;
-    }
+    if (result == null || !mounted) return;
     final actor = context.read<AuthProvider>().user;
     if (actor == null) return;
     try {
       await context.read<InventoryService>().adjust(
             itemId: item.id,
-            newQuantity: value,
-            note: noteText,
+            newQuantity: result.quantity,
+            note: result.note,
             actor: actor,
           );
       if (!mounted) return;
@@ -100,13 +58,18 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not adjust the count.')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<InventoryItem?>(
-      stream: context.read<InventoryService>().watchItem(widget.itemId),
+      stream: _itemStream,
       builder: (context, snapshot) {
         final item = snapshot.data;
         return StaffScaffold(
@@ -117,7 +80,11 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
               ? const LoadingView()
               : item == null
                   ? const ErrorView(message: 'Item not found.')
-                  : _ItemBody(item: item, onAdjust: () => _adjust(item)),
+                  : _ItemBody(
+                      item: item,
+                      movementsStream: _movementsStream,
+                      onAdjust: () => _adjust(item),
+                    ),
         );
       },
     );
@@ -125,9 +92,14 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
 }
 
 class _ItemBody extends StatelessWidget {
-  const _ItemBody({required this.item, required this.onAdjust});
+  const _ItemBody({
+    required this.item,
+    required this.movementsStream,
+    required this.onAdjust,
+  });
 
   final InventoryItem item;
+  final Stream<List<StockMovement>> movementsStream;
   final VoidCallback onAdjust;
 
   @override
@@ -189,7 +161,7 @@ class _ItemBody extends StatelessWidget {
         const SectionTitle('Stock history'),
         const SizedBox(height: 8),
         StreamBuilder<List<StockMovement>>(
-          stream: context.read<InventoryService>().watchMovements(item.id),
+          stream: movementsStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const LoadingView();
@@ -213,6 +185,99 @@ class _ItemBody extends StatelessWidget {
               ),
             );
           },
+        ),
+      ],
+    );
+  }
+}
+
+class _AdjustResult {
+  const _AdjustResult(this.quantity, this.note);
+
+  final double quantity;
+  final String note;
+}
+
+class _AdjustCountDialog extends StatefulWidget {
+  const _AdjustCountDialog({required this.item});
+
+  final InventoryItem item;
+
+  @override
+  State<_AdjustCountDialog> createState() => _AdjustCountDialogState();
+}
+
+class _AdjustCountDialogState extends State<_AdjustCountDialog> {
+  late final TextEditingController _quantity;
+  final _note = TextEditingController();
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.item;
+    _quantity = TextEditingController(
+      text: item.quantity % 1 == 0
+          ? item.quantity.round().toString()
+          : item.quantity.toStringAsFixed(1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _quantity.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final value = double.tryParse(_quantity.text.trim());
+    if (value == null || value < 0) {
+      setState(() => _error = 'Enter a valid count.');
+      return;
+    }
+    Navigator.of(context).pop(_AdjustResult(value, _note.text.trim()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Adjust ${widget.item.name}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _quantity,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              ],
+              decoration: InputDecoration(
+                labelText: 'New count (${widget.item.unit})',
+                errorText: _error,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _note,
+              decoration: const InputDecoration(
+                labelText: 'Note (optional)',
+                hintText: 'e.g. Physical count',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _save,
+          child: const Text('Save count'),
         ),
       ],
     );

@@ -12,6 +12,7 @@ import '../../core/services/inventory_service.dart';
 import '../../core/services/order_service.dart';
 import '../../core/services/pricing_service.dart';
 import '../../core/services/settings_service.dart';
+import '../../core/utils/date_validation.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
@@ -27,12 +28,22 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  late Stream<List<InventoryItem>> _itemsStream;
+  bool _streamReady = false;
   double _weight = 1.0;
   bool _bleach = false;
   bool _foldPack = false;
   List<SoftenerLine> _softener = const [];
   DateTime? _readyAt;
   bool _creating = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamReady) return;
+    _streamReady = true;
+    _itemsStream = context.read<InventoryService>().watchItems();
+  }
 
   @override
   void dispose() {
@@ -55,9 +66,16 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
+    final readyAt =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (isPastPickup(readyAt)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pickup time must be in the future.')),
+      );
+      return;
+    }
     setState(() {
-      _readyAt =
-          DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _readyAt = readyAt;
     });
   }
 
@@ -312,7 +330,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                       const SectionTitle('Supplies to deduct'),
                       const SizedBox(height: 8),
                       StreamBuilder<List<InventoryItem>>(
-                        stream: context.read<InventoryService>().watchItems(),
+                        stream: _itemsStream,
                         builder: (context, snapshot) {
                           final items = snapshot.data ?? const <InventoryItem>[];
                           final detergents = items

@@ -5,8 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app/theme.dart';
 import '../../core/services/auth_provider.dart';
 
-class StaffScaffold extends StatelessWidget {
-  const StaffScaffold({
+class StaffScaffold extends StatelessWidget {  const StaffScaffold({
     super.key,
     required this.title,
     required this.child,
@@ -33,7 +32,15 @@ class StaffScaffold extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
         automaticallyImplyLeading: showBack,
-        actions: actions,
+        actions: [
+          if (showNav)
+            IconButton(
+              tooltip: 'Log out',
+              onPressed: () => _confirmLogout(context),
+              icon: const Icon(Icons.logout),
+            ),
+          ...?actions,
+        ],
       ),
       body: SafeArea(
         child: padded
@@ -45,6 +52,29 @@ class StaffScaffold extends StatelessWidget {
           showNav ? AppBottomNav(isAdmin: isAdmin, path: path) : null,
     );
   }
+}
+
+Future<void> _confirmLogout(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Log out?'),
+      content: const Text('You will return to the customer view.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('Log out'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  await context.read<AuthProvider>().signOut();
+  if (context.mounted) context.go('/');
 }
 
 class AppBottomNav extends StatelessWidget {

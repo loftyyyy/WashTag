@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/models/order.dart';
 import '../../core/services/auth_provider.dart';
 import '../../core/services/order_service.dart';
+import '../../core/utils/date_validation.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
@@ -90,21 +91,31 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       );
 
   Future<void> _editReadyAt(WashOrder order) async {
-    final current = order.estimatedReadyAt ?? DateTime.now();
+    final now = DateTime.now();
+    final current = order.estimatedReadyAt ?? now.add(const Duration(hours: 1));
+    final initial = current.isBefore(now)
+        ? now.add(const Duration(hours: 1))
+        : current;
     final date = await showDatePicker(
       context: context,
-      initialDate: current,
-      firstDate: DateTime.now().subtract(const Duration(days: 30)),
-      lastDate: DateTime.now().add(const Duration(days: 90)),
+      initialDate: initial,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 90)),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(current),
+      initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
     final readyAt =
         DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (isPastPickup(readyAt)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pickup time must be in the future.')),
+      );
+      return;
+    }
     await _run(
       () => context
           .read<OrderService>()

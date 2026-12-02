@@ -50,6 +50,15 @@ by this app. Bundled fonts also work offline and need no runtime download.
 **Alternatives:** Pin an older `google_fonts`; import `material_ui` throughout.
 Section 9 explicitly allows a bundled asset.
 
+## Pickup estimates must be in the future
+
+**Decision:** Both the date/time picker and `OrderService` reject a pickup
+estimate that is not after `DateTime.now()`. Editing an existing past estimate
+starts the picker at `now + 1 hour`.
+
+**Reason:** A past “Est. ready” time confuses customers and breaks the pickup
+flow. Service validation protects callers that bypass the UI.
+
 ## Staff access is checked after every sign-in
 
 **Decision:** After Firebase Auth succeeds, `AuthService.resolveProfile` requires
