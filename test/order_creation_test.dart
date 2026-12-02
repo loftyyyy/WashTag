@@ -262,6 +262,13 @@ void main() {
     expect(order.status, OrderStatus.received);
   });
 
+  test('rejects weight above 100 kg', () async {
+    await expectLater(
+      createSampleOrder(service, weightKg: 100.1),
+      throwsA(isA<OrderException>()),
+    );
+  });
+
   test('rejects a past pickup estimate', () async {
     await expectLater(
       createSampleOrder(

@@ -21,6 +21,22 @@ class OrdersListScreen extends StatefulWidget {
 
 class _OrdersListScreenState extends State<OrdersListScreen> {
   _OrderFilter _filter = _OrderFilter.all;
+  late Stream<List<WashOrder>> _ordersStream;
+  bool _streamReady = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_streamReady) return;
+    _streamReady = true;
+    _ordersStream = context.read<OrderService>().watchOrders();
+  }
+
+  void _retry() {
+    setState(() {
+      _ordersStream = context.read<OrderService>().watchOrders();
+    });
+  }
 
   List<WashOrder> _applyFilter(List<WashOrder> orders) => switch (_filter) {
         _OrderFilter.all => orders,
@@ -77,7 +93,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
       ],
       padded: false,
       child: StreamBuilder<List<WashOrder>>(
-        stream: context.read<OrderService>().watchOrders(),
+        stream: _ordersStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView();
@@ -85,7 +101,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
           if (snapshot.hasError) {
             return ErrorView(
               message: 'Could not load orders. Check your connection.',
-              onRetry: () => setState(() {}),
+              onRetry: _retry,
             );
           }
           final orders = snapshot.data ?? const <WashOrder>[];

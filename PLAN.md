@@ -81,3 +81,9 @@ Source of truth: `context.md`. Build order follows section 11.
 - Adjust-count dialog owns its controllers; inventory adjustment no longer
   disposes text controllers while the dialog is still mounted.
 - Page headings and app-bar titles are larger through the shared theme.
+- Order filtering keeps one Firestore stream; changing chips no longer resets
+  the list to a full-screen loading state.
+- New Order weight is directly editable (0.1–100 kg, one decimal) with the +/-
+  buttons kept for fine steps.
+- README documents Firestore paths and the emulator/real-project data split;
+  no local orders database exists.

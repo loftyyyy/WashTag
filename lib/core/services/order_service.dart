@@ -74,6 +74,9 @@ class OrderService {
     if (weightKg <= 0) {
       throw const OrderException('Weight must be greater than zero.');
     }
+    if (weightKg > 100) {
+      throw const OrderException('Weight cannot exceed 100 kg.');
+    }
     if (isPastPickup(estimatedReadyAt)) {
       throw const OrderException('Pickup estimate must be in the future.');
     }

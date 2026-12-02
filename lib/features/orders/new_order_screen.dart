@@ -28,6 +28,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _weightController = TextEditingController(text: '1');
   late Stream<List<InventoryItem>> _itemsStream;
   bool _streamReady = false;
   double _weight = 1.0;
@@ -49,7 +50,31 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
+    _weightController.dispose();
     super.dispose();
+  }
+
+  double? _parseWeight() {
+    final value = double.tryParse(_weightController.text.trim());
+    if (value == null || value < 0.1 || value > 100) return null;
+    return value;
+  }
+
+  void _setWeight(double value) {
+    final rounded = (value * 10).round() / 10;
+    final clamped = rounded.clamp(0.1, 100).toDouble();
+    _weightController.text = formatWeight(clamped);
+    _weightController.selection = TextSelection.collapsed(
+      offset: _weightController.text.length,
+    );
+    setState(() => _weight = clamped);
+  }
+
+  void _onWeightChanged(String text) {
+    final value = double.tryParse(text.trim());
+    if (value != null && value >= 0.1 && value <= 100) {
+      setState(() => _weight = value);
+    }
   }
 
   Future<void> _pickReadyAt(DateTime initial) async {
@@ -89,12 +114,9 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
 
   Future<void> _create(ShopSettings settings) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_weight < 0.1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Weight must be at least 0.1 kg.')),
-      );
-      return;
-    }
+    final weight = _parseWeight();
+    if (weight == null) return;
+    _weight = weight;
     final actor = context.read<AuthProvider>().user;
     if (actor == null) return;
     setState(() => _creating = true);
@@ -200,18 +222,78 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                           Expanded(
                             child: LabeledField(
                               label: 'Weight',
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: QuantityStepper(
-                                  value: _weight,
-                                  min: 0.1,
-                                  max: 100,
-                                  step: 0.1,
-                                  onChanged: (value) =>
-                                      setState(() => _weight = value),
-                                  format: (value) =>
-                                      '${formatWeight(value)} kg',
-                                ),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: IconButton.outlined(
+                                      tooltip: 'Decrease weight',
+                                      onPressed: _weight > 0.1
+                                          ? () => _setWeight(_weight - 0.1)
+                                          : null,
+                                      icon: const Icon(
+                                        Icons.remove,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  SizedBox(
+                                    width: 96,
+                                    child: TextFormField(
+                                      controller: _weightController,
+                                      textAlign: TextAlign.center,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      inputFormatters: [
+                                        TextInputFormatter.withFunction(
+                                          (oldValue, newValue) {
+                                            final text = newValue.text;
+                                            if (RegExp(r'^\d{0,3}(\.\d?)?$')
+                                                .hasMatch(text)) {
+                                              return newValue;
+                                            }
+                                            return oldValue;
+                                          },
+                                        ),
+                                      ],
+                                      decoration: const InputDecoration(
+                                        suffixText: 'kg',
+                                        isDense: true,
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 12,
+                                        ),
+                                      ),
+                                      onChanged: _onWeightChanged,
+                                      validator: (value) {
+                                        final weight =
+                                            double.tryParse((value ?? '').trim());
+                                        if (weight == null ||
+                                            weight < 0.1 ||
+                                            weight > 100) {
+                                          return '0.1–100 kg';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: IconButton.outlined(
+                                      tooltip: 'Increase weight',
+                                      onPressed: _weight < 100
+                                          ? () => _setWeight(_weight + 0.1)
+                                          : null,
+                                      icon: const Icon(Icons.add, size: 18),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

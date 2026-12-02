@@ -99,6 +99,26 @@ Change these passwords before using a real project. Admin-created staff sign in
 with Google; email/password accounts must also exist in Firebase Auth (the seed
 script creates the demo ones).
 
+## Where data lives
+
+There is no local database. All app data is in Cloud Firestore:
+
+- `orders/{orderId}` — full private order, staff/admin only.
+- `orders/{orderId}/statusHistory` — status changes.
+- `tracking/{token}` — public customer copy, readable only by exact token.
+- `inventoryItems` and `inventoryItems/{id}/stockMovements`.
+- `users`, `settings/shop`, `counters/orders`, and `public/shop`.
+
+Debug builds on a physical device use the real Firebase project. Debug builds
+on an emulator/simulator use the Firebase Emulator Suite, whose data is separate
+from the Firebase Console and is lost when the emulator stops. The console looks
+empty if orders were created against the emulator.
+
+To see emulator data, open <http://localhost:4000/firestore> while the emulator
+runs. To create real data, make sure the real project is seeded and the rules
+are deployed, install the app on a physical device, and create an order. No
+migration is needed; the code already writes to Firestore.
+
 ## Seed a real Firebase project
 
 Download a service account JSON (Project settings → Service accounts), then:
