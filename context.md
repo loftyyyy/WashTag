@@ -30,7 +30,7 @@ This is a one-term (about one month) university project. Keep scope tight. Build
 | Role | Signs in? | Can do |
 |---|---|---|
 | Customer | No | Scan or upload a QR code, view the read-only tracking screen |
-| Staff | Yes (email/password or Google) | Create orders, update status, add fees and finalize price, record cash payment, edit pickup estimate, print/share QR slip, manage inventory, view daily summary |
+| Staff | Yes (email/password or Google) | Create orders, scan a customer's claim slip QR to open the order, update status, add fees and finalize price, record cash payment, edit pickup estimate, print/share QR slip, manage inventory, view daily summary |
 | Admin | Yes (same login) | Everything Staff can do, plus admin dashboard, staff account management, shop settings (prices, brands, usage rules, turnaround, fee presets), export daily summary |
 
 Rules:
@@ -116,9 +116,19 @@ Rules:
 - Optional hardening (do if time allows): Anonymous Auth on the customer side and App Check.
 - If the document does not exist or is expired, show the **Order not found** screen.
 
+### Staff scan lookup (staff and admin only)
+
+- At pickup, staff scan the QR on the customer's claim slip from the **Staff QR scanner** screen (section 6, screen 21). The same QR is used; no second code exists.
+- Extract the token with one shared pure function (`token_parser.dart`) that the customer scanner also uses. It accepts the full URL `https://washtag.app/t/<token>` or a bare 32-character hex string, trims whitespace, ignores case, and returns the lowercase token, or `null` if the value is not a valid WashTag token.
+- Staff look up the **private** order, not the public tracking copy: query `orders` where `trackingToken == token`, limit 1. Put this in the order service as `findByTrackingToken(token)`. It returns `null` for a malformed token without querying.
+- This query runs only for signed-in, active staff or admin users under the existing `orders` read rule. Do not loosen any Firestore rule, and do not make `orders` readable by visitors.
+- `trackingToken` is a single-field equality query, so Firestore's automatic index is enough. Do not add a composite index.
+- A claimed order still opens normally, with a small notice "This order was already claimed."
+- The customer scan, upload, and tracking flows are unchanged.
+
 ## 6. Screens
 
-The visual source of truth is the wireframe canvas (20 screens): https://claude.ai/artifact/BMPcnkgTgDJVX8Xwq1Zonk . If you cannot open it, build from the descriptions below.
+The visual source of truth is the wireframe canvas (20 screens): https://claude.ai/artifact/BMPcnkgTgDJVX8Xwq1Zonk . If you cannot open it, build from the descriptions below. Screen 21 (Staff QR scanner) and the scan icon on the Orders screen are not drawn in the wireframe canvas yet; build them from the descriptions below.
 
 ### Customer (no login)
 1. **Home:** title "Track your laundry", shop name, large QR illustration card, primary button **Scan QR code**, outlined button **Upload QR code from gallery**, small "Shop staff? Log in" link.
@@ -129,7 +139,7 @@ The visual source of truth is the wireframe canvas (20 screens): https://claude.
 
 ### Staff (and Admin)
 6. **Staff login:** email and password, **Continue with Google**, Forgot password, back to customer view.
-7. **Orders:** header with Today pill, summary strip (orders today, loads washed, cash collected), filter chips (All, Washing, Ready, Unpaid), order cards (number, name, weight and loads, price with "est." or "final", payment status, stage pill, next-step button). Bottom nav: Orders, New order, Inventory.
+7. **Orders:** header with Today pill and a scan icon button at the top right (opens the Staff QR scanner), summary strip (orders today, loads washed, cash collected), filter chips (All, Washing, Ready, Unpaid), order cards (number, name, weight and loads, price with "est." or "final", payment status, stage pill, next-step button). Bottom nav: Orders, New order, Inventory. The scan icon is a 24 px accent QR-scan outline icon with a 44 px touch target and the accessibility label "Scan customer QR". It is visible to staff and admin, and the bottom navigation does not change.
 8. **New order:** name, contact number, weight stepper with loads pill, services card (Wash and dry per load, softener line that opens the brand picker, bleach, fold and pack), supplies-to-deduct card with editable pickup date and time field, estimated total, **Create order and QR slip**.
 9. **Choose fabric softener:** one row per brand with price per pack, stock count, and a quantity stepper; "Other brand" lets staff type a name and price; selected summary; **Add to order**.
 10. **QR slip:** shop name, QR code, order number, customer name, weight and loads, pickup date and time, estimate note; **Print slip** (`printing`), **Share as image** (`share_plus`), Done.
@@ -139,6 +149,13 @@ The visual source of truth is the wireframe canvas (20 screens): https://claude.
 14. **Item details:** stock, reorder level, usage rule, stock history (order deductions, restocks, adjustments), **Restock**, **Adjust count**.
 15. **Restock:** toggle Existing item / New item, item, quantity added, optional note, current and new stock preview, **Save restock**.
 16. **Daily summary:** orders, loads washed, cash collected, cash due, last 7 days revenue chart (simple bars, no chart package), supplies used today, **Export summary** (Admin only; export as CSV via `share_plus`).
+21. **Staff QR scanner:** opened from the scan icon on the Orders screen (route such as `/staff/scan`, guarded for active staff or admin only). Header with title "Scan QR" and a muted "Cancel". A dark rounded camera area (`#0F2A2E`, radius 14) fills the screen with white corner brackets as the framing guide. Helper text: "Align the customer's QR code inside the frame." Uses `mobile_scanner`.
+    - **Valid token and order found:** replace the scanner route with Order details for that order, so Back returns to Orders, not the scanner. Process only the first valid detection and pause the scanner immediately, so one scan never triggers two lookups.
+    - **Not a WashTag QR code:** show "This isn't a WashTag QR code." and resume scanning after a short delay or when the user taps Scan again.
+    - **No matching order:** show "No order found for this QR code." with a primary **Scan again** button. Do not reveal whether a token is expired or unknown.
+    - **Already claimed:** open Order details with the notice "This order was already claimed."
+    - **Camera permission denied or camera unavailable:** show "Camera access is needed to scan QR codes." with a **Try again** button, with no crash.
+    - **Loading and errors:** show a loading indicator during the lookup and a friendly error with a retry for network or Firestore failures.
 
 ### Admin only
 17. **Admin dashboard:** orders, cash collected, cash due, low stock count; orders by status; low stock list; buttons to Daily summary and Settings. Bottom nav: Dashboard, Orders, Inventory, Staff. Admin creates orders through a **New order** button on the Orders screen.
@@ -193,6 +210,7 @@ Daily summary is computed by querying `orders` for the selected day (createdAt r
 - `counters`: staff write via transaction.
 - Default deny everything else.
 - Write emulator tests proving: a visitor can `get` one tracking doc, cannot `list` the collection, cannot read `orders`; staff can read orders; non-admin cannot write settings or users.
+- Also prove that a signed-out user cannot query `orders` by `trackingToken`, and that an active staff user can. This covers the staff scanner lookup.
 
 ## 9. Design system (from the wireframes)
 
@@ -215,11 +233,11 @@ lib/
   app/            router.dart, theme.dart, app_shell.dart
   core/           models/, services/ (pricing_service.dart, token_service.dart,
                   order_service.dart, inventory_service.dart, auth_service.dart),
-                  utils/ (formatters.dart, masking.dart), widgets/
+                  utils/ (formatters.dart, masking.dart, token_parser.dart), widgets/
   features/
     customer/     home, scan, upload, tracking, not_found
     auth/         login, auth_gate
-    orders/       orders_list, new_order, softener_picker, qr_slip, order_details, add_fee
+    orders/       orders_list, new_order, softener_picker, qr_slip, order_details, add_fee, staff_scanner
     inventory/    inventory_list, item_details, restock
     reports/      daily_summary
     admin/        dashboard, staff_list, add_staff, settings
@@ -233,7 +251,7 @@ Keep pricing, loads, masking, and token generation as pure Dart functions that a
 
 1. **Foundation:** project, Firebase setup, theme, router, auth (email and Google), role gate, seed admin, Staff accounts and Add staff.
 2. **Orders core:** settings, pricing service, order creation (transaction with order number, tracking doc, inventory deduction), softener picker, QR slip, Orders list, Order details, status history.
-3. **Customer flow:** scan, upload, tracking (live), not found, security rules and emulator tests.
+3. **Customer flow:** scan, upload, tracking (live), not found, shared token parser, security rules and emulator tests. Then the **staff QR scanner** (scan icon on Orders, scanner screen, `findByTrackingToken`, tests), which reuses the token parser.
 4. **Price and payment:** extra fees, finalize price, mark paid, claim rules, pickup estimate editing.
 5. **Inventory and reports:** inventory list, item details, restock, adjust, low stock, daily summary, admin dashboard, CSV export, Settings editing.
 6. **Polish:** empty states, error states, loading states, offline behavior, README, demo seed data.
@@ -250,10 +268,16 @@ Keep pricing, loads, masking, and token generation as pure Dart functions that a
 - Staff cannot see admin screens or change settings. Admin can.
 - Inventory quantities change only with a matching stock movement entry.
 - `flutter analyze` has no errors and `flutter test` passes. The app runs on an Android emulator against the Firebase Emulator Suite.
+- A signed-in staff or admin user sees the scan icon on the Orders screen. Scanning a valid slip QR opens the matching Order details in one step, and Back returns to Orders.
+- The staff scanner handles an invalid QR, an unknown token, an already claimed order, denied camera permission, and network errors with the specified messages, and never processes one scan twice.
+- A signed-out user or a customer cannot read orders through the staff scan flow.
+- Token parsing is unit tested for a full URL, a URL with a trailing slash or query string, a bare token, an uppercase token, a token with surrounding spaces, an empty string, random text, and a URL with the wrong token length.
 
 ## 13. Out of scope (do not build)
 
 Online payments or payment gateways, customer accounts, push notifications, delivery or rider features, multi-branch support, audit log, charts packages, machine-learning or demand prediction, admin price-unlock, Cloud Functions.
+
+Manual order-number search on the scanner, a gallery upload option for staff, flashlight controls, and batch scanning.
 
 ## 14. Assumptions to record in DECISIONS.md
 
