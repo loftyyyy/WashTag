@@ -1,0 +1,87 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:washtag/core/models/inventory.dart';
+import 'package:washtag/core/models/order.dart';
+import 'package:washtag/core/services/report_service.dart';
+
+import '../helpers/fixtures.dart';
+
+const requirement = 'BB-ADM001 / FN-004';
+
+void main() {
+  late FakeFirebaseFirestore db;
+  late ReportService service;
+
+  setUp(() async {
+    db = FakeFirebaseFirestore();
+    await db.collection('orders').doc('paid').set(
+          orderData(
+            token: List.filled(32, 'a').join(),
+            orderNumber: 1001,
+            status: 'ready',
+            priceFinal: true,
+            paid: true,
+            estimatedTotal: 145,
+            total: 175,
+          ),
+        );
+    await db.collection('orders').doc('unpaid').set(
+          orderData(
+            token: List.filled(32, 'b').join(),
+            orderNumber: 1002,
+            customerName: 'Juan Cruz',
+            status: 'washing',
+            weightKg: 8,
+            loads: 2,
+            estimatedTotal: 270,
+            total: 270,
+          ),
+        );
+    await db.doc('inventoryItems/detergent').set(
+          const InventoryItem(
+            id: 'detergent',
+            name: 'Laundry detergent',
+            category: InventoryCategory.detergent,
+            quantity: 900,
+            reorderLevel: 1000,
+            usagePerLoad: 100,
+          ).toMap(),
+        );
+    await db
+        .collection('inventoryItems')
+        .doc('detergent')
+        .collection('stockMovements')
+        .doc('today')
+        .set({
+      'delta': -100.0,
+      'reason': 'order',
+      'at': Timestamp.fromDate(DateTime.now()),
+    });
+    service = ReportService(firestore: db);
+  });
+
+  group('$requirement daily metrics', () {
+    test('sums orders, loads, paid cash, unpaid cash and supplies',
+        () async {
+      final summary = await service.loadDailySummary(DateTime.now());
+      expect(summary.orders, 2);
+      expect(summary.loads, 3);
+      expect(summary.cashCollected, 175);
+      expect(summary.cashDue, 270);
+      expect(summary.last7Days.last.amount, 175);
+      expect(summary.supplies.single.name, 'Laundry detergent');
+      expect(summary.supplies.single.amount, 100);
+    });
+
+    test('dashboard counts stages and low-stock items', () async {
+      final dashboard = await service.loadDashboard();
+      expect(dashboard.orders, 2);
+      expect(dashboard.cashCollected, 175);
+      expect(dashboard.cashDue, 270);
+      expect(dashboard.statusCounts[OrderStatus.ready], 1);
+      expect(dashboard.statusCounts[OrderStatus.washing], 1);
+      expect(dashboard.lowStock.single.id, 'detergent');
+    });
+  });
+}
