@@ -181,14 +181,17 @@ installed on any Android device/emulator.
 
 ## Staff QR scanner choices
 
-**Decision:** The shared parser accepts only bare tokens and URLs whose host is
+**Decision:** The staff scanner mirrors the customer Scan QR layout and includes
+gallery upload. The shared parser accepts only bare tokens and URLs whose host is
 exactly `washtag.app`. Invalid staff scans pause the camera and auto-resume after
 2 seconds. The claimed notice appears at the top of every claimed Order details
 screen.
 
-**Reason:** Rejecting other hosts prevents a random QR containing a 32-hex path
-from opening an order. Auto-resume keeps pickup scanning quick without requiring
-an extra tap. A top notice is visible immediately after scanning a claimed slip.
+**Reason:** Staff asked for the familiar customer scanner, including gallery
+upload for poor lighting or a printed slip. Rejecting other hosts prevents a
+random QR containing a 32-hex path from opening an order. Auto-resume keeps
+pickup scanning quick without requiring an extra tap. A top notice is visible
+immediately after scanning a claimed slip.
 
 ## Google sign-in client ID
 

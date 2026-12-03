@@ -149,12 +149,13 @@ The visual source of truth is the wireframe canvas (20 screens): https://claude.
 14. **Item details:** stock, reorder level, usage rule, stock history (order deductions, restocks, adjustments), **Restock**, **Adjust count**.
 15. **Restock:** toggle Existing item / New item, item, quantity added, optional note, current and new stock preview, **Save restock**.
 16. **Daily summary:** orders, loads washed, cash collected, cash due, last 7 days revenue chart (simple bars, no chart package), supplies used today, **Export summary** (Admin only; export as CSV via `share_plus`).
-21. **Staff QR scanner:** opened from the scan icon on the Orders screen (route such as `/staff/scan`, guarded for active staff or admin only). Header with title "Scan QR" and a muted "Cancel". A dark rounded camera area (`#0F2A2E`, radius 14) fills the screen with white corner brackets as the framing guide. Helper text: "Align the customer's QR code inside the frame." Uses `mobile_scanner`.
+21. **Staff QR scanner:** opened from the scan icon on the Orders screen (route such as `/staff/scan`, guarded for active staff or admin only). Uses the customer Scan QR layout: full-screen dark camera view, centered "Scan QR" header with close/cancel, accent corner brackets, helper text ("Align the customer's QR code inside the frame."), **Upload QR code from gallery**, and Cancel. Uses `mobile_scanner`.
     - **Valid token and order found:** replace the scanner route with Order details for that order, so Back returns to Orders, not the scanner. Process only the first valid detection and pause the scanner immediately, so one scan never triggers two lookups.
+    - **Gallery upload:** pick an image, decode it with `mobile_scanner` `analyzeImage`, extract the token with the shared parser, and use the same order lookup and states as a camera scan.
     - **Not a WashTag QR code:** show "This isn't a WashTag QR code." and resume scanning after a short delay or when the user taps Scan again.
     - **No matching order:** show "No order found for this QR code." with a primary **Scan again** button. Do not reveal whether a token is expired or unknown.
     - **Already claimed:** open Order details with the notice "This order was already claimed."
-    - **Camera permission denied or camera unavailable:** show "Camera access is needed to scan QR codes." with a **Try again** button, with no crash.
+    - **Camera permission denied or camera unavailable:** show "Camera access is needed to scan QR codes." with a **Try again** button, with no crash. Gallery upload remains available.
     - **Loading and errors:** show a loading indicator during the lookup and a friendly error with a retry for network or Firestore failures.
 
 ### Admin only
@@ -277,7 +278,7 @@ Keep pricing, loads, masking, and token generation as pure Dart functions that a
 
 Online payments or payment gateways, customer accounts, push notifications, delivery or rider features, multi-branch support, audit log, charts packages, machine-learning or demand prediction, admin price-unlock, Cloud Functions.
 
-Manual order-number search on the scanner, a gallery upload option for staff, flashlight controls, and batch scanning.
+Manual order-number search on the scanner, flashlight controls, and batch scanning.
 
 ## 14. Assumptions to record in DECISIONS.md
 
