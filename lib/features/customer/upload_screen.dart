@@ -10,7 +10,10 @@ import '../../core/utils/token_parser.dart';
 import '../../core/widgets/app_widgets.dart';
 
 class UploadScreen extends StatefulWidget {
-  const UploadScreen({super.key});
+  const UploadScreen({super.key, this.pickImage, this.decodeToken});
+
+  final Future<XFile?> Function()? pickImage;
+  final Future<String?> Function(String path)? decodeToken;
 
   @override
   State<UploadScreen> createState() => _UploadScreenState();
@@ -18,20 +21,30 @@ class UploadScreen extends StatefulWidget {
 
 class _UploadScreenState extends State<UploadScreen> {
   final _picker = ImagePicker();
-  final _scanner = MobileScannerController();
+  MobileScannerController? _scanner;
   File? _image;
   String? _token;
   String? _error;
   bool _reading = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.decodeToken == null) {
+      _scanner = MobileScannerController();
+    }
+  }
+
+  @override
   void dispose() {
-    _scanner.dispose();
+    _scanner?.dispose();
     super.dispose();
   }
 
   Future<void> _pick() async {
-    final picked = await _picker.pickImage(source: ImageSource.gallery);
+    final picked = widget.pickImage != null
+        ? await widget.pickImage!()
+        : await _picker.pickImage(source: ImageSource.gallery);
     if (picked == null) return;
     setState(() {
       _image = File(picked.path);
@@ -40,13 +53,17 @@ class _UploadScreenState extends State<UploadScreen> {
       _reading = true;
     });
     try {
-      final capture = await _scanner.analyzeImage(picked.path);
       String? token;
-      for (final barcode in capture?.barcodes ?? const <Barcode>[]) {
-        final raw = barcode.rawValue;
-        if (raw == null) continue;
-        token = extractTrackingToken(raw);
-        if (token != null) break;
+      if (widget.decodeToken != null) {
+        token = await widget.decodeToken!(picked.path);
+      } else {
+        final capture = await _scanner!.analyzeImage(picked.path);
+        for (final barcode in capture?.barcodes ?? const <Barcode>[]) {
+          final raw = barcode.rawValue;
+          if (raw == null) continue;
+          token = extractTrackingToken(raw);
+          if (token != null) break;
+        }
       }
       if (!mounted) return;
       setState(() {

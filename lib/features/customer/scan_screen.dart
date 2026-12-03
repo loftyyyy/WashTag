@@ -5,8 +5,15 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../app/theme.dart';
 import '../../core/utils/token_parser.dart';
 
+typedef CustomerScannerBuilder = Widget Function(
+  BuildContext context,
+  ValueChanged<String> onDetect,
+);
+
 class ScanScreen extends StatefulWidget {
-  const ScanScreen({super.key});
+  const ScanScreen({super.key, this.scannerBuilder});
+
+  final CustomerScannerBuilder? scannerBuilder;
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
@@ -25,19 +32,45 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   void _onDetect(BarcodeCapture capture) {
-    if (_handled) return;
     for (final barcode in capture.barcodes) {
       final raw = barcode.rawValue;
-      if (raw == null) continue;
-      final token = extractTrackingToken(raw);
-      if (token == null) continue;
-      _handled = true;
-      _controller.stop();
-      if (mounted) context.pushReplacement('/track/$token');
+      if (raw != null) _handleRaw(raw);
+      if (_handled) return;
+    }
+  }
+
+  void _handleRaw(String raw) {
+    if (_handled) return;
+    final token = extractTrackingToken(raw);
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('That is not a WashTag QR code.')),
+      );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('That is not a WashTag QR code.')),
+    _handled = true;
+    if (widget.scannerBuilder == null) {
+      _controller.stop().catchError((_) {});
+    }
+    if (mounted) context.pushReplacement('/track/$token');
+  }
+
+  Widget _scannerPreview() {
+    final builder = widget.scannerBuilder;
+    if (builder != null) return builder(context, _handleRaw);
+    return MobileScanner(
+      controller: _controller,
+      onDetect: _onDetect,
+      errorBuilder: (context, error) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Camera unavailable.\n${error.errorCode.name}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ),
+      ),
     );
   }
 
@@ -48,21 +81,7 @@ class _ScanScreenState extends State<ScanScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-            errorBuilder: (context, error) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Camera unavailable.\n${error.errorCode.name}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
+          _scannerPreview(),          SafeArea(
             child: Column(
               children: [
                 Padding(
@@ -88,7 +107,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   ),
                 ),
                 const Spacer(),
-                const _ScanFrame(),
+                const IgnorePointer(child: _ScanFrame()),
                 const Spacer(),
                 Padding(
                   padding: const EdgeInsets.all(24),

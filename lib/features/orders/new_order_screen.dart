@@ -184,6 +184,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                       LabeledField(
                         label: 'Customer name',
                         child: TextFormField(
+                          key: const Key('customerNameField'),
                           controller: _name,
                           textCapitalization: TextCapitalization.words,
                           decoration:
@@ -197,6 +198,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                       LabeledField(
                         label: 'Contact number',
                         child: TextFormField(
+                          key: const Key('customerPhoneField'),
                           controller: _phone,
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
@@ -242,6 +244,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                                   SizedBox(
                                     width: 96,
                                     child: TextFormField(
+                                      key: const Key('weightField'),
                                       controller: _weightController,
                                       textAlign: TextAlign.center,
                                       keyboardType:
