@@ -176,6 +176,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final next = order.status.next;
     return ListView(
       children: [
+        if (order.status == OrderStatus.claimed) ...[
+          const CalloutBox(
+            tone: AppPillTone.accent,
+            child: Text('This order was already claimed.'),
+          ),
+          const SizedBox(height: 16),
+        ],
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,13 +350,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   child: Text(
                     'Finalize the price and record cash payment before claiming.',
                   ),
-                ),
-              ],
-              if (order.status == OrderStatus.claimed) ...[
-                const SizedBox(height: 8),
-                const CalloutBox(
-                  tone: AppPillTone.accent,
-                  child: Text('This order has been claimed.'),
                 ),
               ],
             ],

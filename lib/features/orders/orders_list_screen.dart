@@ -131,6 +131,21 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                         ),
                         const SizedBox(width: 8),
                         const AppPill('Live', tone: AppPillTone.success),
+                        const Spacer(),
+                        SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: IconButton(
+                            tooltip: 'Scan customer QR',
+                            onPressed: () => context.push('/staff/scan'),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(
+                              Icons.qr_code_scanner,
+                              size: 24,
+                              color: AppColors.accent,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),

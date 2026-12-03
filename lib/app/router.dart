@@ -19,6 +19,7 @@ import '../features/orders/order_details_screen.dart';
 import '../features/orders/orders_list_screen.dart';
 import '../features/orders/qr_slip_screen.dart';
 import '../features/orders/softener_picker_screen.dart';
+import '../features/orders/staff_scan_screen.dart';
 import '../features/reports/daily_summary_screen.dart';
 import '../core/services/auth_provider.dart';
 
@@ -69,6 +70,10 @@ GoRouter buildRouter(AuthProvider auth) => GoRouter(
         GoRoute(
           path: '/staff/orders',
           builder: (context, state) => const OrdersListScreen(),
+        ),
+        GoRoute(
+          path: '/staff/scan',
+          builder: (context, state) => const StaffScanScreen(),
         ),
         GoRoute(
           path: '/staff/new',
