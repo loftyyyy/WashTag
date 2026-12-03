@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app/router.dart';
+import 'app/splash_screen.dart';
 import 'app/theme.dart';
 import 'core/services/auth_provider.dart';
 import 'core/services/auth_service.dart';
@@ -34,53 +35,123 @@ Future<bool?> _isPhysicalDevice() async {
   return null;
 }
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const WashTagBootstrap());
+}
 
-  if (kDebugMode) {
-    const hostOverride = String.fromEnvironment('EMULATOR_HOST');
-    final host = resolveEmulatorHost(
-      override: hostOverride,
-      isWeb: kIsWeb,
-      platform: defaultTargetPlatform,
-      isPhysicalDevice: await _isPhysicalDevice(),
-    );
-    if (host != null) {
-      await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-      FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+class WashTagBootstrap extends StatefulWidget {
+  const WashTagBootstrap({super.key});
+
+  @override
+  State<WashTagBootstrap> createState() => _WashTagBootstrapState();
+}
+
+class _WashTagBootstrapState extends State<WashTagBootstrap> {
+  Widget? _app;
+  Object? _error;
+  bool _starting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    if (_starting) return;
+    _starting = true;
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+
+      if (kDebugMode) {
+        const hostOverride = String.fromEnvironment('EMULATOR_HOST');
+        final host = resolveEmulatorHost(
+          override: hostOverride,
+          isWeb: kIsWeb,
+          platform: defaultTargetPlatform,
+          isPhysicalDevice: await _isPhysicalDevice(),
+        );
+        if (host != null) {
+          await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+          FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+        }
+      }
+
+      final firestore = FirebaseFirestore.instance;
+      final authService = AuthService(firestore: firestore);
+      final authProvider = AuthProvider(authService);
+      final settingsService = SettingsService(firestore: firestore);
+      final settingsProvider = SettingsProvider(settingsService, authProvider);
+      final inventoryService = InventoryService(firestore: firestore);
+      final orderService = OrderService(firestore: firestore);
+      final staffService = StaffService(firestore: firestore);
+      final reportService = ReportService(
+        firestore: firestore,
+        inventory: inventoryService,
+      );
+      final trackingService = TrackingService(firestore: firestore);
+
+      final app = MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: authProvider),
+          ChangeNotifierProvider.value(value: settingsProvider),
+          Provider.value(value: settingsService),
+          Provider.value(value: orderService),
+          Provider.value(value: inventoryService),
+          Provider.value(value: staffService),
+          Provider.value(value: reportService),
+          Provider.value(value: trackingService),
+        ],
+        child: WashTagApp(auth: authProvider),
+      );
+      if (!mounted) return;
+      setState(() => _app = app);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error);
+    } finally {
+      _starting = false;
     }
   }
 
-  final firestore = FirebaseFirestore.instance;
-  final authService = AuthService(firestore: firestore);
-  final authProvider = AuthProvider(authService);
-  final settingsService = SettingsService(firestore: firestore);
-  final settingsProvider = SettingsProvider(settingsService, authProvider);
-  final inventoryService = InventoryService(firestore: firestore);
-  final orderService = OrderService(firestore: firestore);
-  final staffService = StaffService(firestore: firestore);
-  final reportService = ReportService(
-    firestore: firestore,
-    inventory: inventoryService,
-  );
-  final trackingService = TrackingService(firestore: firestore);
-
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: authProvider),
-        ChangeNotifierProvider.value(value: settingsProvider),
-        Provider.value(value: settingsService),
-        Provider.value(value: orderService),
-        Provider.value(value: inventoryService),
-        Provider.value(value: staffService),
-        Provider.value(value: reportService),
-        Provider.value(value: trackingService),
-      ],
-      child: WashTagApp(auth: authProvider),
-    ),
-  );
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.expand,
+        children: [
+          ...previous,
+          ?current,
+        ],
+      ),
+      child: _app == null
+          ? MaterialApp(
+              key: const ValueKey('splash'),
+              title: 'WashTag',
+              debugShowCheckedModeBanner: false,
+              theme: buildAppTheme(),
+              home: SplashScreen(
+                error: _error,
+                onRetry: () {
+                  setState(() => _error = null);
+                  _start();
+                },
+              ),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('app'),
+              child: _app!,
+            ),
+    );
+  }
 }
 
 class WashTagApp extends StatefulWidget {
