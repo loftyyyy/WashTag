@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../app/theme.dart';
-import '../../core/services/token_service.dart';
+import '../../core/utils/token_parser.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -29,7 +29,7 @@ class _ScanScreenState extends State<ScanScreen> {
     for (final barcode in capture.barcodes) {
       final raw = barcode.rawValue;
       if (raw == null) continue;
-      final token = TrackingTokenService.extractToken(raw);
+      final token = extractTrackingToken(raw);
       if (token == null) continue;
       _handled = true;
       _controller.stop();

@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../app/theme.dart';
-import '../../core/services/token_service.dart';
+import '../../core/utils/token_parser.dart';
 import '../../core/widgets/app_widgets.dart';
 
 class UploadScreen extends StatefulWidget {
@@ -45,7 +45,7 @@ class _UploadScreenState extends State<UploadScreen> {
       for (final barcode in capture?.barcodes ?? const <Barcode>[]) {
         final raw = barcode.rawValue;
         if (raw == null) continue;
-        token = TrackingTokenService.extractToken(raw);
+        token = extractTrackingToken(raw);
         if (token != null) break;
       }
       if (!mounted) return;

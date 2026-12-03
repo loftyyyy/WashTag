@@ -6,7 +6,7 @@ import '../../app/theme.dart';
 import '../../core/models/order.dart';
 import '../../core/models/tracking_order.dart';
 import '../../core/services/order_service.dart';
-import '../../core/services/token_service.dart';
+import '../../core/utils/token_parser.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_widgets.dart';
 import 'not_found_screen.dart';
@@ -18,7 +18,7 @@ class TrackingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!TrackingTokenService.isValid(token)) {
+    if (!isValidTrackingToken(token)) {
       return const NotFoundScreen();
     }
     final trackingService = context.read<TrackingService>();
