@@ -137,12 +137,18 @@ also creates the auth accounts for the demo users.
 
 ```bash
 flutter analyze
-flutter test
+flutter test                 # all unit + widget tests
+flutter test test/unit
+flutter test test/widget
 
 # Firestore rules tests (starts and stops its own emulator;
 # stop a running emulator:start first to avoid the port clash)
 firebase emulators:exec --only firestore "npm --prefix firebase test"
 ```
+
+See `TEST_TRACEABILITY.md` for the mapping from the 27 test cases to tests.
+Integration-level checks that need a physical device or the emulator network
+toggle are listed there as manual.
 
 Rules tests prove:
 
