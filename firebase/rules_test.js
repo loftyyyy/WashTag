@@ -5,7 +5,14 @@ const {
   assertFails,
   assertSucceeds,
 } = require('@firebase/rules-unit-testing');
-const { Timestamp } = require('@firebase/firestore');
+const {
+  Timestamp,
+  collection,
+  getDocs,
+  limit,
+  query,
+  where,
+} = require('@firebase/firestore');
 
 const PROJECT_ID = process.env.GCLOUD_PROJECT || 'washtag-b1212';
 const TOKEN = 'a'.repeat(32);
@@ -194,6 +201,24 @@ describe('tracking security', () => {
   it('allows active staff to read orders', async () => {
     await assertSucceeds(staff().doc('orders/order1').get());
     await assertSucceeds(staff().collection('orders').get());
+  });
+
+  it('denies signed-out tracking-token order queries', async () => {
+    const orderQuery = query(
+      collection(visitor(), 'orders'),
+      where('trackingToken', '==', TOKEN),
+      limit(1),
+    );
+    await assertFails(getDocs(orderQuery));
+  });
+
+  it('allows active staff to query orders by tracking token', async () => {
+    const orderQuery = query(
+      collection(staff(), 'orders'),
+      where('trackingToken', '==', TOKEN),
+      limit(1),
+    );
+    await assertSucceeds(getDocs(orderQuery));
   });
 
   it('denies deactivated staff', async () => {
