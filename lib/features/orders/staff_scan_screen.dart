@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
@@ -28,8 +29,10 @@ class StaffScanScreen extends StatefulWidget {
 
 class _StaffScanScreenState extends State<StaffScanScreen> {
   MobileScannerController? _controller;
+  final _picker = ImagePicker();
   Timer? _resumeTimer;
   bool _processing = false;
+  bool _uploading = false;
   bool _paused = false;
   bool _showScanAgain = false;
   String? _message;
@@ -74,6 +77,7 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
   }
 
   Future<void> _lookup(String token) async {
+    _resumeTimer?.cancel();
     setState(() {
       _processing = true;
       _paused = true;
@@ -136,6 +140,38 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
     }
   }
 
+  Future<void> _uploadFromGallery() async {
+    if (_processing || _uploading) return;
+    _resumeTimer?.cancel();
+    final picked = await _picker.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _uploading = true;
+      _message = null;
+      _showScanAgain = false;
+    });
+    await _stopCamera();
+    String? token;
+    try {
+      final capture = await _controller?.analyzeImage(picked.path);
+      for (final barcode in capture?.barcodes ?? const <Barcode>[]) {
+        final raw = barcode.rawValue;
+        if (raw == null) continue;
+        token = extractTrackingToken(raw);
+        if (token != null) break;
+      }
+    } catch (_) {
+      token = null;
+    }
+    if (!mounted) return;
+    setState(() => _uploading = false);
+    if (token == null) {
+      _showInvalid();
+      return;
+    }
+    await _lookup(token);
+  }
+
   void _cancel() => context.go('/staff/orders');
 
   Widget _scannerPreview() {
@@ -160,94 +196,137 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scan QR'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
-              onPressed: _cancel,
-              style: TextButton.styleFrom(foregroundColor: AppColors.muted),
-              child: const Text('Cancel'),
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          _scannerPreview(),
+          if (_processing || _uploading)
+            ColoredBox(
+              color: AppColors.ink.withValues(alpha: 0.55),
+              child: const Center(
+                child: CircularProgressIndicator(color: AppColors.surface),
+              ),
             ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: ColoredBox(
-                    color: AppColors.ink,
-                    child: Stack(
-                      fit: StackFit.expand,
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Cancel',
+                        onPressed: _cancel,
+                        icon: const Icon(
+                          Icons.close,
+                          color: AppColors.surface,
+                        ),
+                      ),
+                      const Spacer(),
+                      const Text(
+                        'Scan QR',
+                        style: TextStyle(
+                          color: AppColors.surface,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const Spacer(),
+                      const SizedBox(width: 48),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                const IgnorePointer(child: _StaffScanFrame()),
+                const SizedBox(height: 16),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _scannerPreview(),
-                        const IgnorePointer(
-                          child: Center(
-                            child: SizedBox(
-                              width: 240,
-                              height: 240,
-                              child: CustomPaint(
-                                painter: _StaffCornerPainter(),
+                        Text(
+                          "Align the customer's QR code inside the frame.",
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: AppColors.surface),
+                        ),
+                        if (_message != null) ...[
+                          const SizedBox(height: 12),
+                          CalloutBox(
+                            tone: AppPillTone.warning,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.info_outline, size: 18),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(_message!)),
+                              ],
+                            ),
+                          ),
+                          if (_showScanAgain) ...[
+                            const SizedBox(height: 12),
+                            AppPrimaryButton(
+                              'Scan again',
+                              onPressed: _resumeScanning,
+                            ),
+                          ],
+                        ],
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          height: 52,
+                          child: OutlinedButton.icon(
+                            onPressed: _processing || _uploading
+                                ? null
+                                : _uploadFromGallery,
+                            icon: const Icon(Icons.image_outlined, size: 20),
+                            label: const Text('Upload QR code from gallery'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.surface,
+                              side: const BorderSide(
+                                color: AppColors.surface,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                           ),
                         ),
-                        if (_processing)
-                          ColoredBox(
-                            color: AppColors.ink.withValues(alpha: 0.55),
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.surface,
-                              ),
-                            ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: _cancel,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.surface,
                           ),
+                          child: const Text('Cancel'),
+                        ),
                       ],
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                "Align the customer's QR code inside the frame.",
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.muted),
-              ),
-              if (_message != null) ...[
-                const SizedBox(height: 12),
-                CalloutBox(
-                  tone: AppPillTone.warning,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.info_outline, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(_message!)),
-                    ],
-                  ),
-                ),
-                if (_showScanAgain) ...[
-                  const SizedBox(height: 12),
-                  AppPrimaryButton(
-                    'Scan again',
-                    onPressed: _resumeScanning,
-                  ),
-                ],
               ],
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+class _StaffScanFrame extends StatelessWidget {
+  const _StaffScanFrame();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+        width: 250,
+        height: 250,
+        child: CustomPaint(painter: _StaffCornerPainter()),
+      );
 }
 
 class StaffScannerCameraError extends StatelessWidget {
@@ -295,7 +374,7 @@ class _StaffCornerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.surface
+      ..color = AppColors.accent
       ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;

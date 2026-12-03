@@ -24,29 +24,33 @@ class _ScannerButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TextButton(
-          key: const Key('scan-invalid'),
-          onPressed: () => onDetect('not-a-qr'),
-          child: const Text('invalid'),
-        ),
-        TextButton(
-          key: const Key('scan-valid'),
-          onPressed: () {
-            onDetect('https://washtag.app/t/$_token');
-            if (twice) onDetect('https://washtag.app/t/$_token');
-          },
-          child: const Text('valid'),
-        ),
-        TextButton(
-          key: const Key('scan-unknown'),
-          onPressed: () => onDetect(
-            'https://washtag.app/t/ffffffffffffffffffffffffffffffff',
+    return Padding(
+      padding: const EdgeInsets.only(top: 100),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            key: const Key('scan-invalid'),
+            onPressed: () => onDetect('not-a-qr'),
+            child: const Text('invalid'),
           ),
-          child: const Text('unknown'),
-        ),
-      ],
+          TextButton(
+            key: const Key('scan-valid'),
+            onPressed: () {
+              onDetect('https://washtag.app/t/$_token');
+              if (twice) onDetect('https://washtag.app/t/$_token');
+            },
+            child: const Text('valid'),
+          ),
+          TextButton(
+            key: const Key('scan-unknown'),
+            onPressed: () => onDetect(
+              'https://washtag.app/t/ffffffffffffffffffffffffffffffff',
+            ),
+            child: const Text('unknown'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -181,6 +185,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Upload QR code from gallery'), findsOneWidget);
   });
 
   testWidgets('lookup failure shows friendly retry', (tester) async {
