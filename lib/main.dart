@@ -121,35 +121,38 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 350),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [
-          ...previous,
-          ?current,
-        ],
-      ),
-      child: _app == null
-          ? MaterialApp(
-              key: const ValueKey('splash'),
-              title: 'WashTag',
-              debugShowCheckedModeBanner: false,
-              theme: buildAppTheme(),
-              home: SplashScreen(
-                error: _error,
-                onRetry: () {
-                  setState(() => _error = null);
-                  _start();
-                },
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 350),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        layoutBuilder: (current, previous) => Stack(
+          fit: StackFit.expand,
+          children: [
+            ...previous,
+            ?current,
+          ],
+        ),
+        child: _app == null
+            ? MaterialApp(
+                key: const ValueKey('splash'),
+                title: 'WashTag',
+                debugShowCheckedModeBanner: false,
+                theme: buildAppTheme(),
+                home: SplashScreen(
+                  error: _error,
+                  onRetry: () {
+                    setState(() => _error = null);
+                    _start();
+                  },
+                ),
+              )
+            : KeyedSubtree(
+                key: const ValueKey('app'),
+                child: _app!,
               ),
-            )
-          : KeyedSubtree(
-              key: const ValueKey('app'),
-              child: _app!,
-            ),
+      ),
     );
   }
 }
