@@ -7,6 +7,7 @@ import '../models/shop_settings.dart';
 import '../models/tracking_order.dart';
 import '../utils/date_validation.dart';
 import '../utils/masking.dart';
+import '../utils/token_parser.dart';
 import 'pricing_service.dart';
 import 'token_service.dart';
 
@@ -45,6 +46,18 @@ class OrderService {
 
   Future<WashOrder> getOrder(String orderId) async =>
       WashOrder.fromDoc(await _db.collection('orders').doc(orderId).get());
+
+  Future<WashOrder?> findByTrackingToken(String token) async {
+    final normalized = token.trim().toLowerCase();
+    if (!isValidTrackingToken(normalized)) return null;
+    final snapshot = await _db
+        .collection('orders')
+        .where('trackingToken', isEqualTo: normalized)
+        .limit(1)
+        .get();
+    if (snapshot.docs.isEmpty) return null;
+    return WashOrder.fromDoc(snapshot.docs.first);
+  }
 
   Stream<List<StatusHistoryEntry>> watchHistory(String orderId) => _db
       .collection('orders')
