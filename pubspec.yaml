@@ -76,7 +76,8 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/logo/
+    - assets/logo/Logo@1x.png
+    - assets/logo/LogoWithTagLine@2x.png
 
   fonts:
     - family: Inter
