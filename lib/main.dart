@@ -48,6 +48,8 @@ class WashTagBootstrap extends StatefulWidget {
 }
 
 class _WashTagBootstrapState extends State<WashTagBootstrap> {
+  static const _minimumSplash = Duration(milliseconds: 1700);
+
   Widget? _app;
   Object? _error;
   bool _starting = false;
@@ -61,6 +63,7 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
   Future<void> _start() async {
     if (_starting) return;
     _starting = true;
+    final startedAt = DateTime.now();
     try {
       if (Firebase.apps.isEmpty) {
         await Firebase.initializeApp(
@@ -109,6 +112,11 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
         ],
         child: WashTagApp(auth: authProvider),
       );
+      // Keep the branded splash visible long enough to read on fast devices.
+      final elapsed = DateTime.now().difference(startedAt);
+      if (elapsed < _minimumSplash) {
+        await Future<void>.delayed(_minimumSplash - elapsed);
+      }
       if (!mounted) return;
       setState(() => _app = app);
     } catch (error) {
