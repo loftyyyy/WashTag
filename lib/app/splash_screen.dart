@@ -22,13 +22,18 @@ class SplashScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'assets/logo/LogoWithTagLine@2x.png',
-                  width: logoWidth,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                  gaplessPlayback: true,
-                  semanticLabel: 'WashTag. Scan. Track. Pick up.',
+                Transform.scale(
+                  // Asset has large internal padding; scale it up so the mark
+                  // and tagline fill more of the launch screen.
+                  scale: 1.35,
+                  child: Image.asset(
+                    'assets/logo/LogoWithTagLine@2x.png',
+                    width: logoWidth,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                    gaplessPlayback: true,
+                    semanticLabel: 'WashTag. Scan. Track. Pick up.',
+                  ),
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 32),
