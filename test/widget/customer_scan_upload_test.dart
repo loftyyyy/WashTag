@@ -11,7 +11,7 @@ import 'package:washtag/features/customer/upload_screen.dart';
 import '../helpers/fixtures.dart';
 
 /// Real bundled PNG so Image.file can decode during the upload widget test.
-File _qrImage() => File('assets/logo/Logo@1x.png');
+File _qrImage() => File('assets/logo/washtag.png');
 
 void main() {
   group('BB-CUST001 no-login camera scan', () {
