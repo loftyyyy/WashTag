@@ -23,7 +23,7 @@ class SplashScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Image.asset(
-                  'assets/logo/washtag.png',
+                  'assets/logo/LogoWithTagLine@2x.png',
                   width: logoWidth,
                   fit: BoxFit.contain,
                   filterQuality: FilterQuality.high,

@@ -20,17 +20,7 @@ class CustomerHomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  const AppLogo(height: 32),
-                  const SizedBox(width: 10),
-                  Text(
-                    'WashTag',
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
+              const AppLogo(height: 32),
               const SizedBox(height: 36),
               Text(
                 'Track your laundry',

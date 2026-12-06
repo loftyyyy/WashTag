@@ -77,17 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 24),
-                Row(
-                  children: [
-                    const AppLogo(height: 36),
-                    const SizedBox(width: 12),
-                    Text(
-                      'WashTag',
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
+                const AppLogo(height: 36),
                 const SizedBox(height: 32),
                 Text(
                   'Staff login',

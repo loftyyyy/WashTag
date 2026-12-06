@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Brand header mark from `assets/logo/washtag_mark.png`.
+/// Brand header mark from `assets/logo/Logo@1x.png`.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.height = 32});
 
@@ -8,7 +8,7 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-        'assets/logo/washtag_mark.png',
+        'assets/logo/Logo@1x.png',
         height: height,
         fit: BoxFit.contain,
         filterQuality: FilterQuality.high,

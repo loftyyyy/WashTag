@@ -12,7 +12,7 @@ void main() {
     final image = tester.widget<Image>(find.byType(Image));
     expect(
       (image.image as AssetImage).assetName,
-      'assets/logo/washtag_mark.png',
+      'assets/logo/Logo@1x.png',
     );
   });
 
@@ -23,7 +23,7 @@ void main() {
     final image = tester.widget<Image>(find.byType(Image));
     expect(
       (image.image as AssetImage).assetName,
-      'assets/logo/washtag.png',
+      'assets/logo/LogoWithTagLine@2x.png',
     );
   });
 }
