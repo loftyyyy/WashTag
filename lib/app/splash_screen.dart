@@ -12,7 +12,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final logoWidth = (width * 0.7).clamp(220.0, 340.0).toDouble();
+    final logoWidth = (width * 0.94).clamp(300.0, 600.0).toDouble();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
