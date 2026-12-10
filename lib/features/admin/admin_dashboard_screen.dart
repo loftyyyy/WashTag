@@ -116,8 +116,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   child: data.lowStock.isEmpty
                       ? Text(
                           'All items are above their reorder level.',
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.muted,
+                          ),
                         )
                       : Column(
                           children: [
@@ -149,11 +150,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                AppOutlinedButton(
+                  'Inventory audit log',
+                  icon: Icons.history,
+                  onPressed: () => context.push('/admin/inventory-audit'),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   'Create a new order from the Orders screen.',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                  ),
                 ),
               ],
             ),

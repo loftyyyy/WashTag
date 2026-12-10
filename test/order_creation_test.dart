@@ -19,7 +19,9 @@ const actor = AppUser(
 Future<FakeFirebaseFirestore> seed() async {
   final db = FakeFirebaseFirestore();
   await db.doc('settings/shop').set(ShopSettings.defaults.toMap());
-  await db.doc('inventoryItems/detergent').set(
+  await db
+      .doc('inventoryItems/detergent')
+      .set(
         const InventoryItem(
           id: 'detergent',
           name: 'Laundry detergent',
@@ -29,7 +31,9 @@ Future<FakeFirebaseFirestore> seed() async {
           usagePerLoad: 100,
         ).toMap(),
       );
-  await db.doc('inventoryItems/bleach').set(
+  await db
+      .doc('inventoryItems/bleach')
+      .set(
         const InventoryItem(
           id: 'bleach',
           name: 'Bleach',
@@ -39,7 +43,9 @@ Future<FakeFirebaseFirestore> seed() async {
           usagePerLoad: 50,
         ).toMap(),
       );
-  await db.doc('inventoryItems/downy').set(
+  await db
+      .doc('inventoryItems/downy')
+      .set(
         const InventoryItem(
           id: 'downy',
           name: 'Downy',
@@ -59,19 +65,18 @@ Future<CreatedOrder> createSampleOrder(
     SoftenerLine(itemId: 'downy', brandName: 'Downy', qty: 1, unitPrice: 10),
   ],
   DateTime? estimatedReadyAt,
-}) =>
-    service.createOrder(
-      customerName: 'Maria Santos',
-      customerPhone: '09171234521',
-      weightKg: weightKg,
-      bleach: false,
-      foldPack: false,
-      softener: softener,
-      estimatedReadyAt: estimatedReadyAt ??
-          DateTime.now().add(const Duration(hours: 24)),
-      settings: ShopSettings.defaults,
-      actor: actor,
-    );
+}) => service.createOrder(
+  customerName: 'Maria Santos',
+  customerPhone: '09171234521',
+  weightKg: weightKg,
+  bleach: false,
+  foldPack: false,
+  softener: softener,
+  estimatedReadyAt:
+      estimatedReadyAt ?? DateTime.now().add(const Duration(hours: 24)),
+  settings: ShopSettings.defaults,
+  actor: actor,
+);
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -85,63 +90,68 @@ void main() {
     );
   });
 
-  test('creates order, tracking, number, and inventory movements atomically',
-      () async {
-    final created = await createSampleOrder(service);
+  test(
+    'creates order, tracking, number, and inventory movements atomically',
+    () async {
+      final created = await createSampleOrder(service);
 
-    expect(created.orderNumber, 1001);
-    expect(created.total, 145);
-    expect(created.trackingToken, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect(created.orderNumber, 1001);
+      expect(created.total, 145);
+      expect(created.trackingToken, matches(RegExp(r'^[0-9a-f]{32}$')));
 
-    final orderDoc = await db.collection('orders').doc(created.orderId).get();
-    final order = WashOrder.fromDoc(orderDoc);
-    expect(order.loads, 1);
-    expect(order.washPrice, 135);
-    expect(order.estimatedTotal, 145);
-    expect(order.priceFinal, isFalse);
-    expect(order.status, OrderStatus.received);
-    expect(order.paymentStatus, PaymentStatus.unpaid);
-    expect(order.softener.single.brandName, 'Downy');
+      final orderDoc = await db.collection('orders').doc(created.orderId).get();
+      final order = WashOrder.fromDoc(orderDoc);
+      expect(order.loads, 1);
+      expect(order.washPrice, 135);
+      expect(order.estimatedTotal, 145);
+      expect(order.priceFinal, isFalse);
+      expect(order.status, OrderStatus.received);
+      expect(order.paymentStatus, PaymentStatus.unpaid);
+      expect(order.softener.single.brandName, 'Downy');
 
-    final tracking =
-        await db.collection('tracking').doc(created.trackingToken).get();
-    expect(tracking.exists, isTrue);
-    expect(tracking.data()!['orderNumber'], 1001);
-    expect(tracking.data()!['firstName'], 'Maria');
-    expect(tracking.data()!['maskedPhone'], '09XX-XXX-**21');
-    expect(tracking.data()!['summary'], 'Wash, dry, Downy x1');
-    expect(tracking.data()!['estimatedTotal'], 145);
-    expect(tracking.data()!['total'], 145);
-    expect(tracking.data()!['priceFinal'], isFalse);
-    expect(tracking.data()!['paymentNote'], 'cash_at_pickup');
-    expect(tracking.data()!['expiresAt'], isNull);
+      final tracking = await db
+          .collection('tracking')
+          .doc(created.trackingToken)
+          .get();
+      expect(tracking.exists, isTrue);
+      expect(tracking.data()!['orderNumber'], 1001);
+      expect(tracking.data()!['firstName'], 'Maria');
+      expect(tracking.data()!['maskedPhone'], '09XX-XXX-**21');
+      expect(tracking.data()!['summary'], 'Wash, dry, Downy x1');
+      expect(tracking.data()!['estimatedTotal'], 145);
+      expect(tracking.data()!['total'], 145);
+      expect(tracking.data()!['priceFinal'], isFalse);
+      expect(tracking.data()!['paymentNote'], 'cash_at_pickup');
+      expect(tracking.data()!['expiresAt'], isNull);
 
-    final detergent =
-        await db.doc('inventoryItems/detergent').get();
-    expect(detergent.data()!['quantity'], 4900);
-    final downy = await db.doc('inventoryItems/downy').get();
-    expect(downy.data()!['quantity'], 39);
+      final detergent = await db.doc('inventoryItems/detergent').get();
+      expect(detergent.data()!['quantity'], 4900);
+      final downy = await db.doc('inventoryItems/downy').get();
+      expect(downy.data()!['quantity'], 39);
 
-    final movements = await db
-        .collection('inventoryItems')
-        .doc('detergent')
-        .collection('stockMovements')
-        .get();
-    expect(movements.docs.length, 1);
-    expect(movements.docs.single.data()['delta'], -100);
-    expect(movements.docs.single.data()['reason'], 'order');
-    expect(movements.docs.single.data()['orderId'], created.orderId);
+      final movements = await db
+          .collection('inventoryItems')
+          .doc('detergent')
+          .collection('stockMovements')
+          .get();
+      expect(movements.docs.length, 1);
+      expect(movements.docs.single.data()['delta'], -100);
+      expect(movements.docs.single.data()['reason'], 'order');
+      expect(movements.docs.single.data()['orderId'], created.orderId);
+      expect(movements.docs.single.data()['by'], 'Shop Admin');
+      expect(movements.docs.single.data()['byEmail'], 'admin@washtag.app');
 
-    final softenerMovements = await db
-        .collection('inventoryItems')
-        .doc('downy')
-        .collection('stockMovements')
-        .get();
-    expect(softenerMovements.docs.single.data()['delta'], -1);
+      final softenerMovements = await db
+          .collection('inventoryItems')
+          .doc('downy')
+          .collection('stockMovements')
+          .get();
+      expect(softenerMovements.docs.single.data()['delta'], -1);
 
-    final counter = await db.doc('counters/orders').get();
-    expect(counter.data()!['next'], 1002);
-  });
+      final counter = await db.doc('counters/orders').get();
+      expect(counter.data()!['next'], 1002);
+    },
+  );
 
   test('clamps stock at zero and still creates the order', () async {
     await db.doc('inventoryItems/downy').update({'quantity': 0});
@@ -170,8 +180,10 @@ void main() {
     final order = await service.getOrder(created.orderId);
     expect(order.total, 175);
     expect(order.priceFinal, isTrue);
-    final tracking =
-        await db.collection('tracking').doc(order.trackingToken).get();
+    final tracking = await db
+        .collection('tracking')
+        .doc(order.trackingToken)
+        .get();
     expect(tracking.data()!['total'], 175);
     expect(tracking.data()!['priceFinal'], isTrue);
 
@@ -219,8 +231,10 @@ void main() {
 
     expect(claimed.status, OrderStatus.claimed);
     expect(claimed.claimedAt, isNotNull);
-    final tracking =
-        await db.collection('tracking').doc(claimed.trackingToken).get();
+    final tracking = await db
+        .collection('tracking')
+        .doc(claimed.trackingToken)
+        .get();
     expect(tracking.data()!['expiresAt'], isNotNull);
     expect(tracking.data()!['status'], 'claimed');
 
@@ -299,11 +313,10 @@ void main() {
     );
     final order = await service.getOrder(created.orderId);
     expect(order.estimatedReadyAt, readyAt);
-    final tracking =
-        await db.collection('tracking').doc(order.trackingToken).get();
-    expect(
-      (tracking.data()!['estimatedReadyAt'] as dynamic).toDate(),
-      readyAt,
-    );
+    final tracking = await db
+        .collection('tracking')
+        .doc(order.trackingToken)
+        .get();
+    expect((tracking.data()!['estimatedReadyAt'] as dynamic).toDate(), readyAt);
   });
 }

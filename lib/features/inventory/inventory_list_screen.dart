@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/inventory.dart';
+import '../../core/services/auth_provider.dart';
 import '../../core/services/inventory_service.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -14,9 +15,16 @@ class InventoryListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<AuthProvider>().isAdmin;
     return StaffScaffold(
       title: 'Inventory',
       actions: [
+        if (isAdmin)
+          IconButton(
+            tooltip: 'Inventory audit log',
+            onPressed: () => context.push('/admin/inventory-audit'),
+            icon: const Icon(Icons.history),
+          ),
         TextButton.icon(
           onPressed: () => context.push('/staff/inventory/restock'),
           icon: const Icon(Icons.add, size: 18),
@@ -97,8 +105,9 @@ class _InventoryRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.name,
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.w500),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               if (item.isLow)
@@ -110,22 +119,25 @@ class _InventoryRow extends StatelessWidget {
             children: [
               Text(
                 item.quantityLabel,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               if (item.isSoftener && item.unitPrice != null) ...[
                 const SizedBox(width: 8),
                 Text(
                   '· ${formatPeso(item.unitPrice!)}/pack',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                  ),
                 ),
               ],
               const Spacer(),
               Text(
                 'Reorder at ${item.reorderLabel}',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: AppColors.muted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.muted,
+                ),
               ),
             ],
           ),

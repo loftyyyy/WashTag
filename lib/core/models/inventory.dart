@@ -12,10 +12,10 @@ InventoryCategory inventoryCategoryFrom(Object? value) =>
 
 extension InventoryCategoryX on InventoryCategory {
   String get label => switch (this) {
-        InventoryCategory.detergent => 'Detergent',
-        InventoryCategory.bleach => 'Bleach',
-        InventoryCategory.softener => 'Fabric softener',
-      };
+    InventoryCategory.detergent => 'Detergent',
+    InventoryCategory.bleach => 'Bleach',
+    InventoryCategory.softener => 'Fabric softener',
+  };
 
   String get unit => this == InventoryCategory.softener ? 'pack' : 'ml';
 }
@@ -23,16 +23,16 @@ extension InventoryCategoryX on InventoryCategory {
 enum StockReason { order, restock, adjustment }
 
 StockReason stockReasonFrom(Object? value) => StockReason.values.firstWhere(
-      (reason) => reason.name == value,
-      orElse: () => StockReason.adjustment,
-    );
+  (reason) => reason.name == value,
+  orElse: () => StockReason.adjustment,
+);
 
 extension StockReasonX on StockReason {
   String get label => switch (this) {
-        StockReason.order => 'Order deduction',
-        StockReason.restock => 'Restock',
-        StockReason.adjustment => 'Adjustment',
-      };
+    StockReason.order => 'Order deduction',
+    StockReason.restock => 'Restock',
+    StockReason.adjustment => 'Adjustment',
+  };
 }
 
 class InventoryItem {
@@ -64,9 +64,8 @@ class InventoryItem {
       ? '${quantity.round()} pack${quantity.round() == 1 ? '' : 's'}'
       : formatMl(quantity);
 
-  String get reorderLabel => isSoftener
-      ? '${reorderLevel.round()} packs'
-      : formatMl(reorderLevel);
+  String get reorderLabel =>
+      isSoftener ? '${reorderLevel.round()} packs' : formatMl(reorderLevel);
 
   /// 0..1 for the stock bar. Reorder level is drawn at one third.
   double get stockFraction {
@@ -87,21 +86,19 @@ class InventoryItem {
         active: map['active'] as bool? ?? true,
       );
 
-  factory InventoryItem.fromDoc(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) =>
+  factory InventoryItem.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) =>
       InventoryItem.fromMap(doc.id, doc.data() ?? const {});
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'category': category.name,
-        'unit': unit,
-        'quantity': quantity,
-        'reorderLevel': reorderLevel,
-        'unitPrice': unitPrice,
-        'usagePerLoad': usagePerLoad,
-        'active': active,
-      };
+    'name': name,
+    'category': category.name,
+    'unit': unit,
+    'quantity': quantity,
+    'reorderLevel': reorderLevel,
+    'unitPrice': unitPrice,
+    'usagePerLoad': usagePerLoad,
+    'active': active,
+  };
 }
 
 class StockMovement {
@@ -112,6 +109,8 @@ class StockMovement {
     this.orderId,
     this.note,
     this.by,
+    this.byEmail,
+    this.byRole,
     this.at,
   });
 
@@ -120,12 +119,14 @@ class StockMovement {
   final StockReason reason;
   final String? orderId;
   final String? note;
+
+  /// Name of the staff member or admin who made the change.
   final String? by;
+  final String? byEmail;
+  final String? byRole;
   final DateTime? at;
 
-  factory StockMovement.fromDoc(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
+  factory StockMovement.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final map = doc.data() ?? const <String, dynamic>{};
     return StockMovement(
       id: doc.id,
@@ -134,6 +135,8 @@ class StockMovement {
       orderId: map['orderId'] as String?,
       note: map['note'] as String?,
       by: map['by'] as String?,
+      byEmail: map['byEmail'] as String?,
+      byRole: map['byRole'] as String?,
       at: (map['at'] as Timestamp?)?.toDate(),
     );
   }

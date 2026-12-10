@@ -14,7 +14,9 @@ void main() {
   setUp(() async {
     db = FakeFirebaseFirestore();
     service = InventoryService(firestore: db);
-    await db.doc('inventoryItems/detergent').set(
+    await db
+        .doc('inventoryItems/detergent')
+        .set(
           const InventoryItem(
             id: 'detergent',
             name: 'Laundry detergent',
@@ -46,28 +48,49 @@ void main() {
       expect(movements.docs.single.data()['delta'], 250);
     });
 
-    test('adjust count writes an adjustment movement with exact delta',
-        () async {
-      await service.adjust(
+    test('audit log keeps actor, item, delta and timestamp context', () async {
+      await service.restock(
         itemId: 'detergent',
-        newQuantity: 420,
-        note: 'Physical count',
-        actor: testUser(),
+        quantity: 250,
+        note: 'Delivery',
+        actor: testUser(admin: true),
       );
 
-      final item = await db.doc('inventoryItems/detergent').get();
-      expect(item.data()!['quantity'], 420);
-      final movement = (await db
-              .collection('inventoryItems')
-              .doc('detergent')
-              .collection('stockMovements')
-              .get())
-          .docs
-          .single
-          .data();
-      expect(movement['reason'], 'adjustment');
-      expect(movement['delta'], -80);
+      final entries = await service.loadAuditLog();
+      expect(entries.single.item.name, 'Laundry detergent');
+      expect(entries.single.movement.delta, 250);
+      expect(entries.single.movement.reason, StockReason.restock);
+      expect(entries.single.movement.by, 'Admin User');
+      expect(entries.single.movement.byEmail, 'admin@washtag.app');
+      expect(entries.single.movement.byRole, 'admin');
+      expect(entries.single.movement.at, isNotNull);
     });
+
+    test(
+      'adjust count writes an adjustment movement with exact delta',
+      () async {
+        await service.adjust(
+          itemId: 'detergent',
+          newQuantity: 420,
+          note: 'Physical count',
+          actor: testUser(),
+        );
+
+        final item = await db.doc('inventoryItems/detergent').get();
+        expect(item.data()!['quantity'], 420);
+        final movement =
+            (await db
+                    .collection('inventoryItems')
+                    .doc('detergent')
+                    .collection('stockMovements')
+                    .get())
+                .docs
+                .single
+                .data();
+        expect(movement['reason'], 'adjustment');
+        expect(movement['delta'], -80);
+      },
+    );
 
     test('adjust count rejects negative quantities', () async {
       await expectLater(

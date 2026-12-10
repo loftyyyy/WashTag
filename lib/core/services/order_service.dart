@@ -24,8 +24,8 @@ class OrderService {
   OrderService({
     FirebaseFirestore? firestore,
     TrackingTokenService? tokenService,
-  })  : _db = firestore ?? FirebaseFirestore.instance,
-        _tokens = tokenService ?? TrackingTokenService();
+  }) : _db = firestore ?? FirebaseFirestore.instance,
+       _tokens = tokenService ?? TrackingTokenService();
 
   final FirebaseFirestore _db;
   final TrackingTokenService _tokens;
@@ -35,8 +35,10 @@ class OrderService {
       .orderBy('createdAt', descending: true)
       .limit(limit)
       .snapshots()
-      .map((snapshot) =>
-          snapshot.docs.map(WashOrder.fromDoc).toList(growable: false));
+      .map(
+        (snapshot) =>
+            snapshot.docs.map(WashOrder.fromDoc).toList(growable: false),
+      );
 
   Stream<WashOrder?> watchOrder(String orderId) => _db
       .collection('orders')
@@ -65,8 +67,11 @@ class OrderService {
       .collection('statusHistory')
       .orderBy('at', descending: false)
       .snapshots()
-      .map((snapshot) =>
-          snapshot.docs.map(StatusHistoryEntry.fromDoc).toList(growable: false));
+      .map(
+        (snapshot) => snapshot.docs
+            .map(StatusHistoryEntry.fromDoc)
+            .toList(growable: false),
+      );
 
   /// Creates the order, tracking doc, sequential number, inventory deductions
   /// and stock movements in one transaction.
@@ -134,7 +139,10 @@ class OrderService {
 
       final deductionRefs = <DocumentReference<Map<String, dynamic>>>[];
       final deductionAmounts = <double>[];
-      void addDeduction(DocumentReference<Map<String, dynamic>>? ref, double amount) {
+      void addDeduction(
+        DocumentReference<Map<String, dynamic>>? ref,
+        double amount,
+      ) {
         if (ref == null || amount <= 0) return;
         final index = deductionRefs.indexOf(ref);
         if (index >= 0) {
@@ -146,7 +154,9 @@ class OrderService {
       }
 
       addDeduction(
-        detergent == null ? null : _db.collection('inventoryItems').doc(detergent.id),
+        detergent == null
+            ? null
+            : _db.collection('inventoryItems').doc(detergent.id),
         (detergent?.usagePerLoad ?? settings.detergentMlPerLoad) *
             price.loads.toDouble(),
       );
@@ -201,16 +211,15 @@ class OrderService {
         updatedAt: now,
       );
 
-      transaction.set(counterRef, {'next': orderNumber + 1}, SetOptions(merge: true));
+      transaction.set(counterRef, {
+        'next': orderNumber + 1,
+      }, SetOptions(merge: true));
       transaction.set(orderRef, order.toMap());
-      transaction.set(
-        orderRef.collection('statusHistory').doc(),
-        {
-          'status': OrderStatus.received.value,
-          'changedBy': actor.name,
-          'at': Timestamp.fromDate(now),
-        },
-      );
+      transaction.set(orderRef.collection('statusHistory').doc(), {
+        'status': OrderStatus.received.value,
+        'changedBy': actor.name,
+        'at': Timestamp.fromDate(now),
+      });
       transaction.set(
         _db.collection('tracking').doc(token),
         trackingData(order, settings),
@@ -220,10 +229,9 @@ class OrderService {
         final item = deductionItems[i];
         final amount = deductionQuantities[i];
         final newQuantity = (item.quantity - amount).clamp(0, double.infinity);
-        transaction.update(
-          _db.collection('inventoryItems').doc(item.id),
-          {'quantity': newQuantity.toDouble()},
-        );
+        transaction.update(_db.collection('inventoryItems').doc(item.id), {
+          'quantity': newQuantity.toDouble(),
+        });
         transaction.set(
           _db
               .collection('inventoryItems')
@@ -236,6 +244,8 @@ class OrderService {
             'orderId': orderRef.id,
             'note': 'Order #$orderNumber',
             'by': actor.name,
+            'byEmail': actor.email,
+            'byRole': userRoleValue(actor.role),
             'at': Timestamp.fromDate(now),
           },
         );
@@ -254,71 +264,67 @@ class OrderService {
     required String orderId,
     required OrderStatus newStatus,
     required AppUser actor,
-  }) =>
-      _mutate(
-        orderId,
-        (current) {
-          if (newStatus == current.status) return current;
-          if (newStatus.index < current.status.index && !actor.isAdmin) {
-            throw const OrderException(
-              'Only an admin can move an order backward.',
-            );
-          }
-          if (newStatus == OrderStatus.claimed) {
-            if (!current.priceFinal) {
-              throw const OrderException(
-                'Finalize the price before marking this order claimed.',
-              );
-            }
-            if (current.paymentStatus != PaymentStatus.paid) {
-              throw const OrderException(
-                'Record the cash payment before marking this order claimed.',
-              );
-            }
-          }
-          return current.copyWith(
-            status: newStatus,
-            claimedAt: newStatus == OrderStatus.claimed
-                ? DateTime.now()
-                : current.claimedAt,
+  }) => _mutate(
+    orderId,
+    (current) {
+      if (newStatus == current.status) return current;
+      if (newStatus.index < current.status.index && !actor.isAdmin) {
+        throw const OrderException('Only an admin can move an order backward.');
+      }
+      if (newStatus == OrderStatus.claimed) {
+        if (!current.priceFinal) {
+          throw const OrderException(
+            'Finalize the price before marking this order claimed.',
           );
-        },
-        recordHistory: true,
-        changedBy: actor.name,
+        }
+        if (current.paymentStatus != PaymentStatus.paid) {
+          throw const OrderException(
+            'Record the cash payment before marking this order claimed.',
+          );
+        }
+      }
+      return current.copyWith(
+        status: newStatus,
+        claimedAt: newStatus == OrderStatus.claimed
+            ? DateTime.now()
+            : current.claimedAt,
       );
+    },
+    recordHistory: true,
+    changedBy: actor.name,
+  );
 
   Future<WashOrder> saveFees({
     required String orderId,
     required List<ExtraFee> fees,
     required bool finalize,
-  }) =>
-      _mutate(orderId, (current) {
-        if (current.priceFinal) {
-          throw const OrderException('The price is final and locked.');
-        }
-        final feesTotal = fees.fold(0, (acc, fee) => acc + fee.amount);
-        return current.copyWith(
-          extraFees: fees,
-          total: current.estimatedTotal + feesTotal,
-          priceFinal: finalize,
-        );
-      });
+  }) => _mutate(orderId, (current) {
+    if (current.priceFinal) {
+      throw const OrderException('The price is final and locked.');
+    }
+    final feesTotal = fees.fold(0, (acc, fee) => acc + fee.amount);
+    return current.copyWith(
+      extraFees: fees,
+      total: current.estimatedTotal + feesTotal,
+      priceFinal: finalize,
+    );
+  });
 
-  Future<WashOrder> finalizePrice(String orderId) => _mutate(orderId, (current) {
+  Future<WashOrder> finalizePrice(String orderId) =>
+      _mutate(orderId, (current) {
         if (current.priceFinal) return current;
         return current.copyWith(priceFinal: true);
       });
 
-  Future<WashOrder> markPaid(String orderId) =>
-      _mutate(orderId, (current) {
-        if (!current.priceFinal) {
-          throw const OrderException(
-            'Finalize the price before recording payment.',
-          );
-        }
-        if (current.paymentStatus == PaymentStatus.paid) return current;
-        return current.copyWith(paymentStatus: PaymentStatus.paid);
-      });
+  Future<WashOrder> markPaid(String orderId) => _mutate(orderId, (current) {
+    if (!current.priceFinal) {
+      throw const OrderException(
+        'Finalize the price before recording payment.',
+      );
+    }
+    if (current.paymentStatus == PaymentStatus.paid) return current;
+    return current.copyWith(paymentStatus: PaymentStatus.paid);
+  });
 
   Future<WashOrder> updateEstimatedReadyAt({
     required String orderId,
@@ -359,14 +365,11 @@ class OrderService {
         trackingData(updated, settings),
       );
       if (recordHistory && updated.status != current.status) {
-        transaction.set(
-          orderRef.collection('statusHistory').doc(),
-          {
-            'status': updated.status.value,
-            'changedBy': changedBy,
-            'at': Timestamp.fromDate(DateTime.now()),
-          },
-        );
+        transaction.set(orderRef.collection('statusHistory').doc(), {
+          'status': updated.status.value,
+          'changedBy': changedBy,
+          'at': Timestamp.fromDate(DateTime.now()),
+        });
       }
       return updated;
     });
@@ -374,37 +377,35 @@ class OrderService {
 
   /// The sanitized public copy stored at tracking/{token}.
   Map<String, dynamic> trackingData(WashOrder order, ShopSettings settings) => {
-        'orderNumber': order.orderNumber,
-        'firstName': order.firstName,
-        'maskedPhone': maskPhone(order.customerPhone),
-        'shopName': settings.shopName,
-        'shopPhone': settings.shopPhone,
-        'weightKg': order.weightKg,
-        'loads': order.loads,
-        'summary': PricingService.summary(
-          services: order.services,
-          softener: order.softener,
-        ),
-        'status': order.status.value,
-        'estimatedReadyAt': order.estimatedReadyAt == null
-            ? null
-            : Timestamp.fromDate(order.estimatedReadyAt!),
-        'estimatedTotal': order.estimatedTotal,
-        'total': order.total,
-        'priceFinal': order.priceFinal,
-        'paymentNote': 'cash_at_pickup',
-        'updatedAt': Timestamp.fromDate(order.updatedAt ?? DateTime.now()),
-        'expiresAt': order.claimedAt == null
-            ? null
-            : Timestamp.fromDate(
-                order.claimedAt!.add(const Duration(days: 3)),
-              ),
-      };
+    'orderNumber': order.orderNumber,
+    'firstName': order.firstName,
+    'maskedPhone': maskPhone(order.customerPhone),
+    'shopName': settings.shopName,
+    'shopPhone': settings.shopPhone,
+    'weightKg': order.weightKg,
+    'loads': order.loads,
+    'summary': PricingService.summary(
+      services: order.services,
+      softener: order.softener,
+    ),
+    'status': order.status.value,
+    'estimatedReadyAt': order.estimatedReadyAt == null
+        ? null
+        : Timestamp.fromDate(order.estimatedReadyAt!),
+    'estimatedTotal': order.estimatedTotal,
+    'total': order.total,
+    'priceFinal': order.priceFinal,
+    'paymentNote': 'cash_at_pickup',
+    'updatedAt': Timestamp.fromDate(order.updatedAt ?? DateTime.now()),
+    'expiresAt': order.claimedAt == null
+        ? null
+        : Timestamp.fromDate(order.claimedAt!.add(const Duration(days: 3))),
+  };
 }
 
 class TrackingService {
   TrackingService({FirebaseFirestore? firestore})
-      : _db = firestore ?? FirebaseFirestore.instance;
+    : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 

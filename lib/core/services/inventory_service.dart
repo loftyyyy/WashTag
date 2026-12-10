@@ -12,9 +12,16 @@ class InventoryException implements Exception {
   String toString() => message;
 }
 
+class InventoryAuditEntry {
+  const InventoryAuditEntry({required this.item, required this.movement});
+
+  final InventoryItem item;
+  final StockMovement movement;
+}
+
 class InventoryService {
   InventoryService({FirebaseFirestore? firestore})
-      : _db = firestore ?? FirebaseFirestore.instance;
+    : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
@@ -24,10 +31,13 @@ class InventoryService {
   Stream<List<InventoryItem>> watchItems() => _items
       .where('active', isEqualTo: true)
       .snapshots()
-      .map((snapshot) => snapshot.docs
-          .map(InventoryItem.fromDoc)
-          .toList(growable: false)
-        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())));
+      .map(
+        (snapshot) =>
+            snapshot.docs.map(InventoryItem.fromDoc).toList(growable: false)
+              ..sort(
+                (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+              ),
+      );
 
   Future<List<InventoryItem>> getItems() async {
     final snapshot = await _items.where('active', isEqualTo: true).get();
@@ -46,9 +56,11 @@ class InventoryService {
           .orderBy('at', descending: true)
           .limit(limit)
           .snapshots()
-          .map((snapshot) => snapshot.docs
-              .map(StockMovement.fromDoc)
-              .toList(growable: false));
+          .map(
+            (snapshot) => snapshot.docs
+                .map(StockMovement.fromDoc)
+                .toList(growable: false),
+          );
 
   Future<void> restock({
     required String itemId,
@@ -57,7 +69,9 @@ class InventoryService {
     required AppUser actor,
   }) async {
     if (quantity <= 0) {
-      throw const InventoryException('Quantity added must be greater than zero.');
+      throw const InventoryException(
+        'Quantity added must be greater than zero.',
+      );
     }
     final itemRef = _items.doc(itemId);
     await _db.runTransaction((transaction) async {
@@ -133,6 +147,43 @@ class InventoryService {
     return itemRef.id;
   }
 
+  /// Admin audit view: latest stock movements across every item, including
+  /// inactive items, newest first.
+  Future<List<InventoryAuditEntry>> loadAuditLog({
+    int perItemLimit = 50,
+    int maxEntries = 200,
+  }) async {
+    final items = await _items.get();
+    final perItem = await Future.wait(
+      items.docs.map((doc) async {
+        final item = InventoryItem.fromDoc(doc);
+        final movements = await doc.reference
+            .collection('stockMovements')
+            .orderBy('at', descending: true)
+            .limit(perItemLimit)
+            .get();
+        return movements.docs
+            .map(
+              (movement) => InventoryAuditEntry(
+                item: item,
+                movement: StockMovement.fromDoc(movement),
+              ),
+            )
+            .toList(growable: false);
+      }),
+    );
+    final entries = perItem.expand((list) => list).toList()
+      ..sort((a, b) {
+        final aAt = a.movement.at;
+        final bAt = b.movement.at;
+        if (aAt == null && bAt == null) return 0;
+        if (aAt == null) return 1;
+        if (bAt == null) return -1;
+        return bAt.compareTo(aAt);
+      });
+    return entries.take(maxEntries).toList(growable: false);
+  }
+
   /// Metadata only; quantity changes must use restock or adjust.
   Future<void> updateItem(
     String itemId, {
@@ -161,16 +212,15 @@ class InventoryService {
     required AppUser actor,
     DateTime? at,
   }) {
-    transaction.set(
-      itemRef.collection('stockMovements').doc(),
-      {
-        'delta': delta,
-        'reason': reason.name,
-        if (reason == StockReason.order) 'orderId': null,
-        'note': note,
-        'by': actor.name,
-        'at': Timestamp.fromDate(at ?? DateTime.now()),
-      },
-    );
+    transaction.set(itemRef.collection('stockMovements').doc(), {
+      'delta': delta,
+      'reason': reason.name,
+      if (reason == StockReason.order) 'orderId': null,
+      'note': note,
+      'by': actor.name,
+      'byEmail': actor.email,
+      'byRole': userRoleValue(actor.role),
+      'at': Timestamp.fromDate(at ?? DateTime.now()),
+    });
   }
 }
