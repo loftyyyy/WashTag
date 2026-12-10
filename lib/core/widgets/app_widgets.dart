@@ -46,23 +46,23 @@ class AppCard extends StatelessWidget {
 enum AppPillTone { neutral, accent, success, warning, muted }
 
 class AppPill extends StatelessWidget {
-  const AppPill(this.label, {super.key, this.tone = AppPillTone.neutral});
+  const AppPill(
+    this.label, {
+    super.key,
+    this.tone = AppPillTone.neutral,
+    this.showDot = false,
+  });
 
   final String label;
   final AppPillTone tone;
+  final bool showDot;
 
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (tone) {
       AppPillTone.accent => (AppColors.accentSoft, AppColors.accentText),
-      AppPillTone.success => (
-          const Color(0xFFE6F4EC),
-          const Color(0xFF1E6B43),
-        ),
-      AppPillTone.warning => (
-          AppColors.warningSurface,
-          AppColors.warningText,
-        ),
+      AppPillTone.success => (const Color(0xFFE6F4EC), const Color(0xFF1E6B43)),
+      AppPillTone.warning => (AppColors.warningSurface, AppColors.warningText),
       AppPillTone.muted => (const Color(0xFFEEF2F3), AppColors.muted),
       AppPillTone.neutral => (AppColors.surface, AppColors.muted),
     };
@@ -75,12 +75,28 @@ class AppPill extends StatelessWidget {
           color: tone == AppPillTone.neutral ? AppColors.border : background,
         ),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w600,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showDot) ...[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: foreground,
+                shape: BoxShape.circle,
+              ),
             ),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }
@@ -221,9 +237,8 @@ class SectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         ?action,
@@ -271,6 +286,7 @@ class StatCard extends StatelessWidget {
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w600,
               color: accent ? AppColors.accentText : AppColors.ink,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -309,6 +325,7 @@ class KeyValueRow extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
               color: AppColors.ink,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -344,23 +361,21 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(strokeWidth: 2),
-            if (message != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                message!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.muted),
-              ),
-            ],
-          ],
-        ),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const CircularProgressIndicator(strokeWidth: 2),
+        if (message != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            message!,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.muted),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class EmptyView extends StatelessWidget {
@@ -391,16 +406,18 @@ class EmptyView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             if (message != null) ...[
               const SizedBox(height: 6),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.muted),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.muted,
+                ),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 16), action!],
@@ -437,15 +454,17 @@ class ErrorView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               message,
               textAlign: TextAlign.center,
-              style:
-                  theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.muted,
+              ),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
@@ -497,16 +516,13 @@ class QuantityStepper extends StatelessWidget {
             children: [
               Text(
                 display,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               if (label != null)
                 Text(
                   label!,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: AppColors.muted),
                 ),
             ],
@@ -553,11 +569,7 @@ class _StepButton extends StatelessWidget {
 }
 
 class StockBar extends StatelessWidget {
-  const StockBar({
-    super.key,
-    required this.fraction,
-    required this.low,
-  });
+  const StockBar({super.key, required this.fraction, required this.low});
 
   final double fraction;
   final bool low;
@@ -578,7 +590,8 @@ class StockBar extends StatelessWidget {
   }
 }
 
-class CalloutBox extends StatelessWidget {  const CalloutBox({
+class CalloutBox extends StatelessWidget {
+  const CalloutBox({
     super.key,
     required this.child,
     this.tone = AppPillTone.accent,
@@ -630,6 +643,6 @@ class OrderStatusPill extends StatelessWidget {
       OrderStatus.ready => AppPillTone.success,
       OrderStatus.claimed => AppPillTone.muted,
     };
-    return AppPill(status.shortLabel, tone: tone);
+    return AppPill(status.shortLabel, tone: tone, showDot: true);
   }
 }

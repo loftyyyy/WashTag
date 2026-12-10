@@ -16,6 +16,78 @@ class AppColors {
   static const danger = Color(0xFFB3261E);
 }
 
+/// Outfit carries the brand hierarchy; Inter stays on body copy for legibility.
+class AppFonts {
+  static const display = 'Outfit';
+  static const body = 'Inter';
+}
+
+TextTheme buildAppTextTheme(TextTheme base) {
+  TextStyle? display(
+    TextStyle? style, {
+    required double size,
+    FontWeight weight = FontWeight.w600,
+    double spacing = -0.5,
+    double height = 1.15,
+  }) => style?.copyWith(
+    fontFamily: AppFonts.display,
+    fontSize: size,
+    fontWeight: weight,
+    letterSpacing: spacing,
+    height: height,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  TextStyle? body(
+    TextStyle? style, {
+    required double size,
+    FontWeight weight = FontWeight.w400,
+    double height = 1.45,
+    double spacing = 0,
+  }) => style?.copyWith(
+    fontFamily: AppFonts.body,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: spacing,
+  );
+
+  return base.copyWith(
+    displaySmall: display(base.displaySmall, size: 40, spacing: -1),
+    headlineMedium: display(base.headlineMedium, size: 32, spacing: -0.8),
+    headlineSmall: display(base.headlineSmall, size: 26, spacing: -0.5),
+    titleLarge: display(base.titleLarge, size: 22, spacing: -0.3, height: 1.2),
+    titleMedium: display(
+      base.titleMedium,
+      size: 17,
+      spacing: -0.1,
+      height: 1.3,
+    ),
+    titleSmall: body(base.titleSmall, size: 15, weight: FontWeight.w600),
+    bodyLarge: body(base.bodyLarge, size: 16, height: 1.5),
+    bodyMedium: body(base.bodyMedium, size: 14),
+    bodySmall: body(base.bodySmall, size: 12.5, height: 1.4),
+    labelLarge: body(
+      base.labelLarge,
+      size: 14,
+      weight: FontWeight.w600,
+      spacing: 0.1,
+    ),
+    labelMedium: body(
+      base.labelMedium,
+      size: 12.5,
+      weight: FontWeight.w600,
+      spacing: 0.2,
+    ),
+    labelSmall: body(
+      base.labelSmall,
+      size: 11,
+      weight: FontWeight.w600,
+      spacing: 0.3,
+    ),
+  );
+}
+
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.light(
     primary: AppColors.accent,
@@ -33,30 +105,20 @@ ThemeData buildAppTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
-    fontFamily: 'Inter',
+    fontFamily: AppFonts.body,
   );
-  final textTheme = base.textTheme.apply(
-    bodyColor: AppColors.ink,
-    displayColor: AppColors.ink,
-  );
-  final headings = textTheme.copyWith(
-    headlineMedium: textTheme.headlineMedium
-        ?.copyWith(fontSize: 32, height: 1.15, fontWeight: FontWeight.w600),
-    headlineSmall: textTheme.headlineSmall
-        ?.copyWith(fontSize: 26, height: 1.2, fontWeight: FontWeight.w600),
-    titleLarge: textTheme.titleLarge
-        ?.copyWith(fontSize: 24, fontWeight: FontWeight.w600),
-  );
+  final textTheme = buildAppTextTheme(base.textTheme)
+      .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
 
   return base.copyWith(
-    textTheme: headings,
+    textTheme: textTheme,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       iconTheme: const IconThemeData(color: AppColors.ink),
-      titleTextStyle: headings.titleLarge?.copyWith(
+      titleTextStyle: textTheme.titleLarge?.copyWith(
         fontWeight: FontWeight.w600,
         color: AppColors.ink,
       ),
@@ -73,8 +135,7 @@ ThemeData buildAppTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
       labelStyle: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
       border: OutlineInputBorder(
@@ -103,10 +164,8 @@ ThemeData buildAppTheme() {
         backgroundColor: AppColors.accent,
         foregroundColor: Colors.white,
         minimumSize: const Size(0, 52),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        textStyle: textTheme.titleSmall?.copyWith(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
@@ -117,10 +176,8 @@ ThemeData buildAppTheme() {
         foregroundColor: AppColors.accent,
         minimumSize: const Size(0, 52),
         side: const BorderSide(color: AppColors.accent),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        textStyle: textTheme.titleSmall?.copyWith(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
           color: AppColors.accent,
         ),
@@ -130,7 +187,7 @@ ThemeData buildAppTheme() {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.accent,
         minimumSize: const Size(44, 44),
-        textStyle: textTheme.bodyMedium?.copyWith(
+        textStyle: textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
           color: AppColors.accent,
         ),
@@ -145,8 +202,9 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surface,
       selectedItemColor: AppColors.accent,
       unselectedItemColor: AppColors.muted,
-      selectedLabelStyle:
-          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+      selectedLabelStyle: textTheme.labelMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
       unselectedLabelStyle: textTheme.labelMedium,
       elevation: 0,
       type: BottomNavigationBarType.fixed,
