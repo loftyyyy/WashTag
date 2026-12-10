@@ -6,10 +6,12 @@ import '../models/order.dart';
 import '../utils/formatters.dart';
 import 'inventory_service.dart';
 
-class DayRevenue {
-  const DayRevenue(this.day, this.amount);
+enum RevenueBucket { day, week, month }
 
-  final DateTime day;
+class RevenuePoint {
+  const RevenuePoint(this.start, this.amount);
+
+  final DateTime start;
   final int amount;
 }
 
@@ -29,24 +31,33 @@ class SupplyUse {
       : formatMl(amount);
 }
 
-class DailySummaryData {
-  const DailySummaryData({
-    required this.day,
+class SummaryData {
+  const SummaryData({
+    required this.start,
+    required this.end,
+    required this.trendStart,
     required this.orders,
     required this.loads,
     required this.cashCollected,
     required this.cashDue,
-    required this.last7Days,
+    required this.bucket,
+    required this.revenue,
     required this.supplies,
     required this.orderRows,
   });
 
-  final DateTime day;
+  /// First and last calendar day included in the summary totals.
+  final DateTime start;
+  final DateTime end;
+
+  /// First day plotted in the revenue trend (may precede [start]).
+  final DateTime trendStart;
   final int orders;
   final int loads;
   final int cashCollected;
   final int cashDue;
-  final List<DayRevenue> last7Days;
+  final RevenueBucket bucket;
+  final List<RevenuePoint> revenue;
   final List<SupplyUse> supplies;
   final List<WashOrder> orderRows;
 }
@@ -69,8 +80,8 @@ class DashboardData {
 
 class ReportService {
   ReportService({FirebaseFirestore? firestore, InventoryService? inventory})
-      : _db = firestore ?? FirebaseFirestore.instance,
-        _inventory = inventory ?? InventoryService(firestore: firestore);
+    : _db = firestore ?? FirebaseFirestore.instance,
+      _inventory = inventory ?? InventoryService(firestore: firestore);
 
   final FirebaseFirestore _db;
   final InventoryService _inventory;
@@ -78,101 +89,114 @@ class ReportService {
   static DateTime startOfDay(DateTime day) =>
       DateTime(day.year, day.month, day.day);
 
+  static DateTime startOfWeek(DateTime day) {
+    final start = startOfDay(day);
+    return start.subtract(Duration(days: start.weekday - 1));
+  }
+
+  static DateTime startOfMonth(DateTime day) => DateTime(day.year, day.month);
+
   Stream<List<WashOrder>> watchOrdersForDay(DateTime day) {
     final start = startOfDay(day);
     final end = start.add(const Duration(days: 1));
-    return _db
-        .collection('orders')
-        .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('createdAt', isLessThan: Timestamp.fromDate(end))
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) =>
-            snapshot.docs.map(WashOrder.fromDoc).toList(growable: false));
+    return _watchOrders(start, end);
   }
 
-  Future<List<WashOrder>> ordersForDay(DateTime day) async {
-    final start = startOfDay(day);
-    final end = start.add(const Duration(days: 1));
-    final snapshot = await _db
-        .collection('orders')
-        .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('createdAt', isLessThan: Timestamp.fromDate(end))
-        .orderBy('createdAt', descending: true)
-        .get();
+  Future<List<WashOrder>> ordersForDay(DateTime day) =>
+      ordersBetween(start: day, end: day);
+
+  Future<List<WashOrder>> ordersBetween({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final first = startOfDay(start);
+    final endExclusive = startOfDay(end).add(const Duration(days: 1));
+    final snapshot = await _ordersQuery(first, endExclusive).get();
     return snapshot.docs.map(WashOrder.fromDoc).toList(growable: false);
   }
 
-  Future<DailySummaryData> loadDailySummary(DateTime day) async {
-    final start = startOfDay(day);
-    final end = start.add(const Duration(days: 1));
-    final weekStart = start.subtract(const Duration(days: 6));
+  Stream<List<WashOrder>> _watchOrders(DateTime start, DateTime end) =>
+      _ordersQuery(start, end).snapshots().map(
+        (snapshot) =>
+            snapshot.docs.map(WashOrder.fromDoc).toList(growable: false),
+      );
+
+  Query<Map<String, dynamic>> _ordersQuery(DateTime start, DateTime end) => _db
+      .collection('orders')
+      .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+      .where('createdAt', isLessThan: Timestamp.fromDate(end))
+      .orderBy('createdAt', descending: true);
+
+  /// Totals cover [start]..[end]. The revenue chart starts at [trendStart]
+  /// so a daily view can still show the last seven days.
+  Future<SummaryData> loadSummary({
+    required DateTime start,
+    required DateTime end,
+    DateTime? trendStart,
+  }) async {
+    final first = startOfDay(start);
+    final last = startOfDay(end);
+    final endExclusive = last.add(const Duration(days: 1));
+    final chartStart = startOfDay(trendStart ?? first);
 
     final results = await Future.wait([
-      _db
-          .collection('orders')
-          .where('createdAt',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(weekStart))
-          .where('createdAt', isLessThan: Timestamp.fromDate(end))
-          .orderBy('createdAt')
-          .get(),
+      _ordersQuery(chartStart, endExclusive).get(),
       _inventory.getItems(),
     ]);
-
-    final weekSnapshot =
-        results[0] as QuerySnapshot<Map<String, dynamic>>;
+    final chartOrders = (results[0] as QuerySnapshot<Map<String, dynamic>>).docs
+        .map(WashOrder.fromDoc)
+        .toList(growable: false);
     final items = results[1] as List<InventoryItem>;
-    final weekOrders =
-        weekSnapshot.docs.map(WashOrder.fromDoc).toList(growable: false);
-    final orders = weekOrders
-        .where((order) {
-          final createdAt = order.createdAt;
-          return createdAt != null &&
-              !createdAt.isBefore(start) &&
-              createdAt.isBefore(end);
-        })
-        .toList()
-      ..sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
 
-    final revenue = <String, int>{};
-    for (final order in weekOrders) {
+    final orders = chartOrders.where((order) {
+      final createdAt = order.createdAt;
+      return createdAt != null &&
+          !createdAt.isBefore(first) &&
+          createdAt.isBefore(endExclusive);
+    }).toList()..sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+
+    final bucket = _bucketFor(endExclusive.difference(chartStart).inDays);
+    final buckets = _bucketStarts(chartStart, endExclusive, bucket);
+    final revenueByBucket = {for (final point in buckets) point: 0};
+    for (final order in chartOrders) {
       if (order.paymentStatus != PaymentStatus.paid) continue;
       final createdAt = order.createdAt;
       if (createdAt == null) continue;
-      revenue.update(
-        dateKey(createdAt),
-        (value) => value + order.total,
-        ifAbsent: () => order.total,
-      );
-    }
-    final last7Days = List.generate(7, (index) {
-      final date = weekStart.add(Duration(days: index));
-      return DayRevenue(date, revenue[dateKey(date)] ?? 0);
-    });
-
-    final supplies = (await Future.wait(items.map((item) async {
-      final movements = await _db
-          .collection('inventoryItems')
-          .doc(item.id)
-          .collection('stockMovements')
-          .where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-          .where('at', isLessThan: Timestamp.fromDate(end))
-          .get();
-      var used = 0.0;
-      for (final doc in movements.docs) {
-        final movement = StockMovement.fromDoc(doc);
-        if (movement.reason == StockReason.order && movement.delta < 0) {
-          used += -movement.delta;
-        }
+      final key = _bucketStart(createdAt, bucket);
+      if (revenueByBucket.containsKey(key)) {
+        revenueByBucket[key] = revenueByBucket[key]! + order.total;
       }
-      if (used <= 0) return null;
-      return SupplyUse(name: item.name, category: item.category, amount: used);
-    })))
-        .whereType<SupplyUse>()
-        .toList(growable: false);
+    }
 
-    return DailySummaryData(
-      day: day,
+    final supplies = (await Future.wait(
+      items.map((item) async {
+        final movements = await _db
+            .collection('inventoryItems')
+            .doc(item.id)
+            .collection('stockMovements')
+            .where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(first))
+            .where('at', isLessThan: Timestamp.fromDate(endExclusive))
+            .get();
+        var used = 0.0;
+        for (final doc in movements.docs) {
+          final movement = StockMovement.fromDoc(doc);
+          if (movement.reason == StockReason.order && movement.delta < 0) {
+            used += -movement.delta;
+          }
+        }
+        if (used <= 0) return null;
+        return SupplyUse(
+          name: item.name,
+          category: item.category,
+          amount: used,
+        );
+      }),
+    )).whereType<SupplyUse>().toList(growable: false);
+
+    return SummaryData(
+      start: first,
+      end: last,
+      trendStart: chartStart,
       orders: orders.length,
       loads: orders.fold(0, (acc, order) => acc + order.loads),
       cashCollected: orders
@@ -181,10 +205,45 @@ class ReportService {
       cashDue: orders
           .where((order) => order.paymentStatus == PaymentStatus.unpaid)
           .fold(0, (acc, order) => acc + order.total),
-      last7Days: last7Days,
+      bucket: bucket,
+      revenue: [
+        for (final point in buckets)
+          RevenuePoint(point, revenueByBucket[point] ?? 0),
+      ],
       supplies: supplies,
       orderRows: orders,
     );
+  }
+
+  static RevenueBucket _bucketFor(int days) {
+    if (days <= 14) return RevenueBucket.day;
+    if (days <= 62) return RevenueBucket.week;
+    return RevenueBucket.month;
+  }
+
+  static DateTime _bucketStart(DateTime date, RevenueBucket bucket) =>
+      switch (bucket) {
+        RevenueBucket.day => startOfDay(date),
+        RevenueBucket.week => startOfWeek(date),
+        RevenueBucket.month => startOfMonth(date),
+      };
+
+  static List<DateTime> _bucketStarts(
+    DateTime start,
+    DateTime endExclusive,
+    RevenueBucket bucket,
+  ) {
+    final points = <DateTime>[];
+    var cursor = _bucketStart(start, bucket);
+    while (cursor.isBefore(endExclusive) && points.length < 400) {
+      points.add(cursor);
+      cursor = switch (bucket) {
+        RevenueBucket.day => cursor.add(const Duration(days: 1)),
+        RevenueBucket.week => cursor.add(const Duration(days: 7)),
+        RevenueBucket.month => DateTime(cursor.year, cursor.month + 1),
+      };
+    }
+    return points;
   }
 
   Future<DashboardData> loadDashboard() async {
@@ -229,19 +288,21 @@ class ReportService {
     final date = DateFormat('yyyy-MM-dd HH:mm');
     for (final order in orders) {
       String escape(String value) => '"${value.replaceAll('"', '""')}"';
-      buffer.writeln([
-        order.orderNumber,
-        escape(order.customerName),
-        escape(order.customerPhone),
-        order.weightKg,
-        order.loads,
-        order.status.label,
-        order.paymentStatus.name,
-        order.estimatedTotal,
-        order.total,
-        order.priceFinal ? 'yes' : 'no',
-        order.createdAt == null ? '' : date.format(order.createdAt!),
-      ].join(','));
+      buffer.writeln(
+        [
+          order.orderNumber,
+          escape(order.customerName),
+          escape(order.customerPhone),
+          order.weightKg,
+          order.loads,
+          order.status.label,
+          order.paymentStatus.name,
+          order.estimatedTotal,
+          order.total,
+          order.priceFinal ? 'yes' : 'no',
+          order.createdAt == null ? '' : date.format(order.createdAt!),
+        ].join(','),
+      );
     }
     return buffer.toString();
   }

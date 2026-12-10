@@ -15,7 +15,10 @@ void main() {
 
   setUp(() async {
     db = FakeFirebaseFirestore();
-    await db.collection('orders').doc('paid').set(
+    await db
+        .collection('orders')
+        .doc('paid')
+        .set(
           orderData(
             token: List.filled(32, 'a').join(),
             orderNumber: 1001,
@@ -26,7 +29,10 @@ void main() {
             total: 175,
           ),
         );
-    await db.collection('orders').doc('unpaid').set(
+    await db
+        .collection('orders')
+        .doc('unpaid')
+        .set(
           orderData(
             token: List.filled(32, 'b').join(),
             orderNumber: 1002,
@@ -38,7 +44,9 @@ void main() {
             total: 270,
           ),
         );
-    await db.doc('inventoryItems/detergent').set(
+    await db
+        .doc('inventoryItems/detergent')
+        .set(
           const InventoryItem(
             id: 'detergent',
             name: 'Laundry detergent',
@@ -54,24 +62,57 @@ void main() {
         .collection('stockMovements')
         .doc('today')
         .set({
-      'delta': -100.0,
-      'reason': 'order',
-      'at': Timestamp.fromDate(DateTime.now()),
-    });
+          'delta': -100.0,
+          'reason': 'order',
+          'at': Timestamp.fromDate(DateTime.now()),
+        });
     service = ReportService(firestore: db);
   });
 
   group('$requirement daily metrics', () {
-    test('sums orders, loads, paid cash, unpaid cash and supplies',
-        () async {
-      final summary = await service.loadDailySummary(DateTime.now());
+    test('sums orders, loads, paid cash, unpaid cash and supplies', () async {
+      final today = DateTime.now();
+      final summary = await service.loadSummary(start: today, end: today);
       expect(summary.orders, 2);
       expect(summary.loads, 3);
       expect(summary.cashCollected, 175);
       expect(summary.cashDue, 270);
-      expect(summary.last7Days.last.amount, 175);
+      expect(summary.revenue.single.amount, 175);
+      expect(summary.bucket, RevenueBucket.day);
       expect(summary.supplies.single.name, 'Laundry detergent');
       expect(summary.supplies.single.amount, 100);
+    });
+
+    test('custom ranges include older orders and bucket long ranges', () async {
+      await db
+          .collection('orders')
+          .doc('older')
+          .set(
+            orderData(
+              token: List.filled(32, 'c').join(),
+              orderNumber: 1003,
+              customerName: 'Ana Reyes',
+              status: 'claimed',
+              priceFinal: true,
+              paid: true,
+              total: 200,
+              estimatedTotal: 170,
+              createdAt: DateTime.now().subtract(const Duration(days: 45)),
+            ),
+          );
+
+      final summary = await service.loadSummary(
+        start: DateTime.now().subtract(const Duration(days: 90)),
+        end: DateTime.now(),
+      );
+
+      expect(summary.orders, 3);
+      expect(summary.cashCollected, 375);
+      expect(summary.bucket, RevenueBucket.month);
+      expect(
+        summary.revenue.fold<int>(0, (total, point) => total + point.amount),
+        375,
+      );
     });
 
     test('dashboard counts stages and low-stock items', () async {

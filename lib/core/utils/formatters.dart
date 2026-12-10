@@ -8,7 +8,9 @@ String formatPeso(num amount) {
 
 String formatWeight(double kg) {
   final rounded = kg.toStringAsFixed(1);
-  return rounded.endsWith('.0') ? rounded.substring(0, rounded.length - 2) : rounded;
+  return rounded.endsWith('.0')
+      ? rounded.substring(0, rounded.length - 2)
+      : rounded;
 }
 
 String formatLoads(int loads) => '$loads load${loads == 1 ? '' : 's'}';
@@ -32,8 +34,29 @@ String formatTime(DateTime dateTime) => DateFormat('h:mm a').format(dateTime);
 
 String formatDayLabel(DateTime dateTime) => DateFormat('EEE').format(dateTime);
 
-String dateKey(DateTime dateTime) =>
-    DateFormat('yyyy-MM-dd').format(dateTime);
+String formatMonthLabel(DateTime dateTime) =>
+    DateFormat('MMM').format(dateTime);
+
+String formatFullDate(DateTime dateTime) =>
+    DateFormat('MMM d, y').format(dateTime);
+
+String formatMonthYear(DateTime dateTime) =>
+    DateFormat('MMMM y').format(dateTime);
+
+String formatDateRange(DateTime start, DateTime end) {
+  if (dateKey(start) == dateKey(end)) return formatFullDate(start);
+  if (start.year == end.year && start.month == end.month) {
+    return '${DateFormat('MMM d').format(start)} – '
+        '${DateFormat('d, y').format(end)}';
+  }
+  if (start.year == end.year) {
+    return '${DateFormat('MMM d').format(start)} – '
+        '${DateFormat('MMM d, y').format(end)}';
+  }
+  return '${formatFullDate(start)} – ${formatFullDate(end)}';
+}
+
+String dateKey(DateTime dateTime) => DateFormat('yyyy-MM-dd').format(dateTime);
 
 String formatCsvDate(DateTime dateTime) =>
     DateFormat('yyyy-MM-dd HH:mm').format(dateTime);
