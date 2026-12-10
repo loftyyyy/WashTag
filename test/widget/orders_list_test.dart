@@ -17,7 +17,10 @@ void main() {
 
     setUp(() async {
       db = FakeFirebaseFirestore();
-      await db.collection('orders').doc('washing').set(
+      await db
+          .collection('orders')
+          .doc('washing')
+          .set(
             orderData(
               token: List.filled(32, 'a').join(),
               orderNumber: 1001,
@@ -27,7 +30,10 @@ void main() {
               estimatedTotal: 145,
             ),
           );
-      await db.collection('orders').doc('ready').set(
+      await db
+          .collection('orders')
+          .doc('ready')
+          .set(
             orderData(
               token: List.filled(32, 'b').join(),
               orderNumber: 1002,
@@ -39,7 +45,10 @@ void main() {
               estimatedTotal: 145,
             ),
           );
-      await db.collection('orders').doc('received').set(
+      await db
+          .collection('orders')
+          .doc('received')
+          .set(
             orderData(
               token: List.filled(32, 'c').join(),
               orderNumber: 1003,
@@ -67,8 +76,7 @@ void main() {
           ),
           GoRoute(
             path: '/staff/new',
-            builder: (context, state) =>
-                const Scaffold(body: Text('New stub')),
+            builder: (context, state) => const Scaffold(body: Text('New stub')),
           ),
           GoRoute(
             path: '/staff/summary',
@@ -97,8 +105,32 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('All, Washing, Ready and Unpaid filters show matching orders',
-        (tester) async {
+    testWidgets('next status asks for confirmation before updating', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      await pumpOrders(tester);
+
+      await tester.tap(find.text('Start washing'));
+      await tester.pumpAndSettle();
+      expect(find.text('Move order #1003 to Washing?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      final unchanged = await db.collection('orders').doc('received').get();
+      expect(unchanged.data()!['status'], 'received');
+
+      await tester.tap(find.text('Start washing'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Move to Washing'));
+      await tester.pumpAndSettle();
+      final updated = await db.collection('orders').doc('received').get();
+      expect(updated.data()!['status'], 'washing');
+    });
+
+    testWidgets('All, Washing, Ready and Unpaid filters show matching orders', (
+      tester,
+    ) async {
       usePhoneSurface(tester);
       await pumpOrders(tester);
       expect(find.text('Washing One'), findsOneWidget);

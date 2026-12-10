@@ -9,6 +9,7 @@ import '../../core/services/order_service.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
+import '../../core/widgets/status_confirmation.dart';
 
 enum _OrderFilter { all, washing, ready, unpaid }
 
@@ -39,14 +40,16 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
   }
 
   List<WashOrder> _applyFilter(List<WashOrder> orders) => switch (_filter) {
-        _OrderFilter.all => orders,
-        _OrderFilter.washing =>
-          orders.where((order) => order.status == OrderStatus.washing).toList(),
-        _OrderFilter.ready =>
-          orders.where((order) => order.status == OrderStatus.ready).toList(),
-        _OrderFilter.unpaid =>
-          orders.where((order) => order.paymentStatus == PaymentStatus.unpaid).toList(),
-      };
+    _OrderFilter.all => orders,
+    _OrderFilter.washing =>
+      orders.where((order) => order.status == OrderStatus.washing).toList(),
+    _OrderFilter.ready =>
+      orders.where((order) => order.status == OrderStatus.ready).toList(),
+    _OrderFilter.unpaid =>
+      orders
+          .where((order) => order.paymentStatus == PaymentStatus.unpaid)
+          .toList(),
+  };
 
   bool _isToday(DateTime? value) {
     if (value == null) return false;
@@ -59,12 +62,14 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
   Future<void> _nextStep(WashOrder order) async {
     final next = order.status.next;
     if (next == null) return;
+    if (!await confirmStatusChange(context, order: order, status: next)) return;
+    if (!mounted) return;
     try {
       await context.read<OrderService>().updateStatus(
-            orderId: order.id,
-            newStatus: next,
-            actor: context.read<AuthProvider>().user!,
-          );
+        orderId: order.id,
+        newStatus: next,
+        actor: context.read<AuthProvider>().user!,
+      );
     } on OrderException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -124,9 +129,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                       children: [
                         Text(
                           'Today',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(width: 8),
@@ -213,10 +216,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
               final order = visible[index - 1];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _OrderCard(
-                  order: order,
-                  onNext: () => _nextStep(order),
-                ),
+                child: _OrderCard(order: order, onNext: () => _nextStep(order)),
               );
             },
           );
@@ -245,16 +245,18 @@ class _OrderCard extends StatelessWidget {
             children: [
               Text(
                 '#${order.orderNumber}',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   order.customerName,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.muted),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.muted,
+                  ),
                 ),
               ),
               AppPill(
@@ -270,14 +272,16 @@ class _OrderCard extends StatelessWidget {
             children: [
               Text(
                 '${formatWeight(order.weightKg)} kg · ${formatLoads(order.loads)}',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: AppColors.muted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.muted,
+                ),
               ),
               const Spacer(),
               Text(
                 '${order.priceFinal ? '' : 'est. '}${formatPeso(order.priceFinal ? order.total : order.estimatedTotal)}',
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -296,7 +300,9 @@ class _OrderCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                     ),
                     child: Text(
-                      next == OrderStatus.claimed ? 'Mark claimed' : 'Start ${next.shortLabel.toLowerCase()}',
+                      next == OrderStatus.claimed
+                          ? 'Mark claimed'
+                          : 'Start ${next.shortLabel.toLowerCase()}',
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
@@ -304,8 +310,9 @@ class _OrderCard extends StatelessWidget {
               else
                 Text(
                   'Done',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                  ),
                 ),
             ],
           ),

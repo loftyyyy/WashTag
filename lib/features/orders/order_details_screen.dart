@@ -10,6 +10,7 @@ import '../../core/utils/date_validation.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
+import '../../core/widgets/status_confirmation.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
   const OrderDetailsScreen({super.key, required this.orderId});
@@ -61,12 +62,16 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Future<void> _setStatus(WashOrder order, OrderStatus status) async {
     if (order.status == status || _busy) return;
+    if (!await confirmStatusChange(context, order: order, status: status)) {
+      return;
+    }
+    if (!mounted) return;
     await _run(
       () => context.read<OrderService>().updateStatus(
-            orderId: order.id,
-            newStatus: status,
-            actor: context.read<AuthProvider>().user!,
-          ),
+        orderId: order.id,
+        newStatus: status,
+        actor: context.read<AuthProvider>().user!,
+      ),
       success: 'Order moved to ${status.shortLabel.toLowerCase()}.',
     );
   }
@@ -99,9 +104,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Future<void> _markPaid(WashOrder order) => _run(
-        () => context.read<OrderService>().markPaid(order.id),
-        success: 'Payment recorded as cash.',
-      );
+    () => context.read<OrderService>().markPaid(order.id),
+    success: 'Payment recorded as cash.',
+  );
 
   Future<void> _editReadyAt(WashOrder order) async {
     final now = DateTime.now();
@@ -121,8 +126,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
-    final readyAt =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    final readyAt = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
     if (isPastPickup(readyAt)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pickup time must be in the future.')),
@@ -130,9 +140,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       return;
     }
     await _run(
-      () => context
-          .read<OrderService>()
-          .updateEstimatedReadyAt(orderId: order.id, estimatedReadyAt: readyAt),
+      () => context.read<OrderService>().updateEstimatedReadyAt(
+        orderId: order.id,
+        estimatedReadyAt: readyAt,
+      ),
       success: 'Pickup estimate updated.',
     );
   }
@@ -143,7 +154,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       stream: _orderStream,
       builder: (context, snapshot) {
         final order = snapshot.data;
-        final title = order == null ? 'Order details' : 'Order #${order.orderNumber}';
+        final title = order == null
+            ? 'Order details'
+            : 'Order #${order.orderNumber}';
         return StaffScaffold(
           title: title,
           showBack: true,
@@ -159,13 +172,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           child: snapshot.connectionState == ConnectionState.waiting
               ? const LoadingView()
               : snapshot.hasError
-                  ? const ErrorView(message: 'Could not load this order.')
-                  : order == null
-                      ? const EmptyView(
-                          title: 'Order not found',
-                          icon: Icons.search_off,
-                        )
-                      : _buildBody(context, order),
+              ? const ErrorView(message: 'Could not load this order.')
+              : order == null
+              ? const EmptyView(
+                  title: 'Order not found',
+                  icon: Icons.search_off,
+                )
+              : _buildBody(context, order),
         );
       },
     );
@@ -192,8 +205,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   Expanded(
                     child: Text(
                       order.customerName,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   OrderStatusPill(status: order.status),
@@ -202,8 +216,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               const SizedBox(height: 4),
               Text(
                 order.customerPhone,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.muted),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.muted,
+                ),
               ),
               const Divider(height: 24),
               KeyValueRow(
@@ -249,10 +264,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ),
               KeyValueRow('Add-ons', formatPeso(order.addOnsPrice)),
               KeyValueRow('Softener', formatPeso(order.softenerPrice)),
-              KeyValueRow(
-                'Estimated total',
-                formatPeso(order.estimatedTotal),
-              ),
+              KeyValueRow('Estimated total', formatPeso(order.estimatedTotal)),
               for (final fee in order.extraFees)
                 KeyValueRow(fee.label, formatPeso(fee.amount)),
               const Divider(height: 20),
@@ -261,14 +273,16 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   Expanded(
                     child: Text(
                       'Total',
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   Text(
                     formatPeso(order.total),
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -296,8 +310,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Add a drying fee for thick items if needed, then finalize.',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                  ),
                 ),
               ],
             ],
@@ -328,8 +343,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     'Backward moves are admin only.',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.muted,
+                    ),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -393,12 +409,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         StreamBuilder<List<StatusHistoryEntry>>(
           stream: _historyStream,
           builder: (context, historySnapshot) {
-            final history = historySnapshot.data ?? const <StatusHistoryEntry>[];
+            final history =
+                historySnapshot.data ?? const <StatusHistoryEntry>[];
             if (history.isEmpty) {
               return Text(
                 'No status changes recorded yet.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: AppColors.muted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.muted,
+                ),
               );
             }
             return AppCard(
@@ -416,16 +434,18 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         Expanded(
                           child: Text(
                             history[i].status.label,
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w500),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                         Text(
                           history[i].at == null
                               ? ''
                               : formatDateTime(history[i].at!),
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.muted,
+                          ),
                         ),
                       ],
                     ),
