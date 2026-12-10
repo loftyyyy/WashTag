@@ -88,6 +88,9 @@ Firestore rules deployed (see below).
 
 Emulator UI: <http://localhost:4000>
 
+The customer home has no staff login link. Staff open the staff portal by
+long-pressing the WashTag logo, or by navigating to `/login` directly.
+
 Seeded demo accounts:
 
 | Role | Email | Password |

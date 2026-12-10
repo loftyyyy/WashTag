@@ -20,7 +20,12 @@ class CustomerHomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AppLogo(height: 32),
+              // Staff reach the portal with a long press, so customers never
+              // see a staff login control.
+              GestureDetector(
+                onLongPress: () => context.push('/login'),
+                child: const AppLogo(height: 32),
+              ),
               const SizedBox(height: 36),
               Text(
                 'Track your laundry',
@@ -97,13 +102,6 @@ class CustomerHomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Center(
-                child: TextButton(
-                  onPressed: () => context.push('/login'),
-                  child: const Text('Shop staff? Log in'),
-                ),
-              ),
-              const SizedBox(height: 8),
               Center(
                 child: Text(
                   'No account needed. Cash at pickup.',
