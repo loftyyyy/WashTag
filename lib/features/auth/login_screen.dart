@@ -47,9 +47,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _forgotPassword() async {
     final email = _email.text.trim();
     if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your email first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter your email first.')));
       return;
     }
     try {
@@ -69,108 +69,141 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthProvider>();
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 24),
-                const AppLogo(height: 36),
-                const SizedBox(height: 32),
-                Text(
-                  'Staff login',
-                  style: theme.textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'For shop staff and admins only.',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.muted),
-                ),
-                const SizedBox(height: 24),
-                if (auth.errorMessage != null) ...[
-                  CalloutBox(
-                    tone: AppPillTone.warning,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.info_outline, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(auth.errorMessage!)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                LabeledField(
-                  label: 'Email',
-                  child: TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                      hintText: 'you@example.com',
-                    ),
-                    validator: (value) => (value ?? '').trim().isEmpty
-                        ? 'Enter your email.'
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                LabeledField(
-                  label: 'Password',
-                  child: TextFormField(
-                    controller: _password,
-                    obscureText: _obscure,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: InputDecoration(
-                      hintText: 'Your password',
-                      suffixIcon: IconButton(
-                        tooltip: _obscure ? 'Show password' : 'Hide password',
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                        icon: Icon(
-                          _obscure
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          size: 20,
-                        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 24),
+                    const AppLogo(height: 34),
+                    const SizedBox(height: 36),
+                    Text('Staff login', style: theme.textTheme.headlineMedium),
+                    const SizedBox(height: 6),
+                    Text(
+                      'For shop staff and admins only.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.muted,
                       ),
                     ),
-                    validator: (value) =>
-                        (value ?? '').isEmpty ? 'Enter your password.' : null,
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentSoft,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 20,
+                            color: AppColors.accentText,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Staff portal. Customer tracking stays separate '
+                              'and needs no account.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.accentText,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    if (auth.errorMessage != null) ...[
+                      CalloutBox(
+                        tone: AppPillTone.warning,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.info_outline, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(auth.errorMessage!)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    LabeledField(
+                      label: 'Email',
+                      child: TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        decoration: const InputDecoration(
+                          hintText: 'you@example.com',
+                        ),
+                        validator: (value) => (value ?? '').trim().isEmpty
+                            ? 'Enter your email.'
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    LabeledField(
+                      label: 'Password',
+                      child: TextFormField(
+                        controller: _password,
+                        obscureText: _obscure,
+                        autofillHints: const [AutofillHints.password],
+                        decoration: InputDecoration(
+                          hintText: 'Your password',
+                          suffixIcon: IconButton(
+                            tooltip: _obscure
+                                ? 'Show password'
+                                : 'Hide password',
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                        validator: (value) => (value ?? '').isEmpty
+                            ? 'Enter your password.'
+                            : null,
+                        onFieldSubmitted: (_) => _submit(),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: auth.busy ? null : _forgotPassword,
+                        child: const Text('Forgot password?'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    AppPrimaryButton(
+                      'Log in',
+                      busy: auth.busy,
+                      onPressed: _submit,
+                    ),
+                    const SizedBox(height: 12),
+                    AppOutlinedButton(
+                      'Continue with Google',
+                      onPressed: auth.busy ? null : _google,
+                      icon: Icons.g_mobiledata,
+                    ),
+                    const SizedBox(height: 24),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => context.go('/'),
+                        child: const Text('Back to customer view'),
+                      ),
+                    ),
+                  ],
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: auth.busy ? null : _forgotPassword,
-                    child: const Text('Forgot password?'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                AppPrimaryButton(
-                  'Log in',
-                  busy: auth.busy,
-                  onPressed: _submit,
-                ),
-                const SizedBox(height: 12),
-                AppOutlinedButton(
-                  'Continue with Google',
-                  onPressed: auth.busy ? null : _google,
-                  icon: Icons.g_mobiledata,
-                ),
-                const SizedBox(height: 24),
-                Center(
-                  child: TextButton(
-                    onPressed: () => context.go('/'),
-                    child: const Text('Back to customer view'),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
