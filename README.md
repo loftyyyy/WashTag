@@ -165,7 +165,8 @@ Rules tests prove:
 ## Demo script
 
 1. **Start** the emulators and seed data, then `flutter run`.
-2. **Customer home** opens without login. Tap **Shop staff? Log in**.
+2. **Customer home** opens without login and shows no staff controls. Long-press
+   the WashTag logo to open the staff portal (or navigate to `/login` directly).
 3. Sign in as admin (`admin@washtag.app` / `admin12345`). The admin dashboard opens.
 4. Open **Orders → New order**. Enter a name and contact number, set weight to
    **4.5 kg** (pill shows 1 load), choose **Downy x1**, tap
@@ -175,7 +176,8 @@ Rules tests prove:
    **Thick items drying fee ₱30**, and tap **Save and finalize price**.
    The total becomes **₱175** and is locked.
 7. Tap **Mark as paid (cash)**, then move the order through
-   **Washing → Drying → Ready for pickup → Mark claimed**.
+   **Washing → Drying → Ready for pickup → Mark claimed**. Every status change
+   asks for confirmation before it reaches the customer tracking screen.
 8. To test the customer flow without a second phone: open the QR slip, take a
    screenshot/save the shared image, then on the customer home use
    **Upload QR code from gallery** and choose the slip image. The read-only
@@ -183,7 +185,8 @@ Rules tests prove:
    Alternatively, the QR URL (`https://washtag.app/t/<token>`) can be pasted
    into a QR image generator and scanned with **Scan QR code**.
 9. Change a stage in Order details while the tracking screen is open to see the
-   update appear live (for the claimed state the price must be final and paid).
+   update appear live after confirming the change (for the claimed state the
+   price must be final and paid).
 10. **Inventory**: the 4.5 kg order deducted 100 ml detergent and 1 Downy pack.
     Open **Inventory → Laundry detergent → Restock**, add 1000 ml, and check the
     stock history. Use **Adjust count** to set an absolute count; both write a
@@ -210,6 +213,8 @@ Rules tests prove:
 - Every order/tracking change is written in one transaction; order creation also
   writes the counter, inventory deductions, and stock movements in that same
   transaction.
+- Every order status transition requires explicit staff confirmation before the
+  transaction runs.
 - Inventory quantities change only through restock/adjust/order transactions
   that also write a `stockMovements` document.
 - Only pre-registered, active users can use staff/admin screens.
