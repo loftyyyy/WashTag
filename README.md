@@ -13,6 +13,13 @@ detergent, bleach, and softener inventory.
 - `mobile_scanner`, `image_picker`, `qr_flutter`, `pdf`, `printing`, `share_plus`, `intl`
 - No Cloud Functions, no push notifications, no online payments.
 
+## Design
+
+- Brand typography is bundled with the app: **Outfit** for headings and metric
+  figures, **Inter** for body text and labels. No runtime font downloads.
+- `lib/app/theme.dart` owns the shared palette, type hierarchy, cards, inputs,
+  buttons, and status-pill styling. Metrics use tabular figures for alignment.
+
 ## Project layout
 
 ```
