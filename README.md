@@ -24,8 +24,8 @@ lib/
     auth/       staff login
     orders/     list, new order, softener picker, QR slip, details, fees
     inventory/  list, item details, restock
-    reports/    daily summary
-    admin/      dashboard, staff accounts, add staff, settings
+    reports/    summary (daily, weekly, monthly, custom range)
+    admin/      dashboard, staff accounts, add staff, settings, inventory audit
 test/           unit and widget tests
 firebase/       rules, indexes source, rules tests, seed script
 ```
@@ -109,7 +109,8 @@ There is no local database. All app data is in Cloud Firestore:
 - `orders/{orderId}` — full private order, staff/admin only.
 - `orders/{orderId}/statusHistory` — status changes.
 - `tracking/{token}` — public customer copy, readable only by exact token.
-- `inventoryItems` and `inventoryItems/{id}/stockMovements`.
+- `inventoryItems` and `inventoryItems/{id}/stockMovements` — each movement
+  stores reason, delta, item context, staff name/email/role, and timestamp.
 - `users`, `settings/shop`, `counters/orders`, and `public/shop`.
 
 Debug builds on a physical device use the real Firebase project. Debug builds
@@ -191,13 +192,20 @@ Rules tests prove:
     Open **Inventory → Laundry detergent → Restock**, add 1000 ml, and check the
     stock history. Use **Adjust count** to set an absolute count; both write a
     stock movement.
-11. **Dashboard / Daily summary**: admin sees orders, cash collected, cash due,
-    low stock, orders by status, the last 7 days revenue bars, supplies used,
-    and can **Export** a CSV. Staff can open the same summary from the bar-chart
-    icon in the Orders header (export stays admin-only).
-12. **Settings**: edit the shop name, prices, softener brand prices, usage
+11. **Inventory audit log**: admin opens it from the history icon on Inventory
+    or the **Inventory audit log** button on the Dashboard. Every restock,
+    adjustment, and order deduction shows the item, delta, reason, staff
+    name/email/role, timestamp, and note.
+12. **Dashboard / Summary**: admin sees orders, cash collected, cash due, low
+    stock, and orders by status. The summary supports **Daily**, **Weekly**,
+    **Monthly**, and **Custom** ranges; custom has a date-range picker plus
+    **Last 30 days**, **Last 90 days**, and **This year** presets. Revenue
+    buckets adapt to the range, and admin can **Export** a range-aware CSV.
+    Staff can open the same summary from the bar-chart icon in the Orders header
+    (export stays admin-only).
+13. **Settings**: edit the shop name, prices, softener brand prices, usage
     rules/turnaround, and fee presets using the pencil icons.
-13. **Staff accounts**: add a staff email, deactivate/reactivate it. A
+14. **Staff accounts**: add a staff email, deactivate/reactivate it. A
     deactivated account is signed out and cannot read orders.
 
 ## Business rules enforced in code
@@ -216,7 +224,8 @@ Rules tests prove:
 - Every order status transition requires explicit staff confirmation before the
   transaction runs.
 - Inventory quantities change only through restock/adjust/order transactions
-  that also write a `stockMovements` document.
+  that also write a `stockMovements` document with the actor and timestamp. The
+  admin inventory audit log reads these records across all items.
 - Only pre-registered, active users can use staff/admin screens.
 
 ## iOS
