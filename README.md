@@ -19,6 +19,9 @@ detergent, bleach, and softener inventory.
   figures, **Inter** for body text and labels. No runtime font downloads.
 - `lib/app/theme.dart` owns the shared palette, type hierarchy, cards, inputs,
   buttons, and status-pill styling. Metrics use tabular figures for alignment.
+- Customer and staff views are separate screens. Customer files contain no staff
+  routes, roles, links, or hints. Staff login lives in
+  `lib/features/auth/staff_login_screen.dart`.
 
 ## Project layout
 
@@ -95,8 +98,8 @@ Firestore rules deployed (see below).
 
 Emulator UI: <http://localhost:4000>
 
-The customer home has no staff login link. Staff open the staff portal by
-long-pressing the WashTag logo, or by navigating to `/login` directly.
+The customer home has no staff login link or staff route. Staff open the staff
+portal by navigating to `/login` directly.
 
 Seeded demo accounts:
 
@@ -173,8 +176,8 @@ Rules tests prove:
 ## Demo script
 
 1. **Start** the emulators and seed data, then `flutter run`.
-2. **Customer home** opens without login and shows no staff controls. Long-press
-   the WashTag logo to open the staff portal (or navigate to `/login` directly).
+2. **Customer home** opens without login and shows no staff controls. Open the
+   staff portal by navigating to `/login` directly.
 3. Sign in as admin (`admin@washtag.app` / `admin12345`). The admin dashboard opens.
 4. Open **Orders → New order**. Enter a name and contact number, set weight to
    **4.5 kg** (pill shows 1 load), choose **Downy x1**, tap
