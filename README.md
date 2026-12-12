@@ -40,6 +40,26 @@ flutter run
 `flutter run` builds, installs, and launches on the selected Android device.
 List devices with `flutter devices`, then target one with `-d <device-id>`.
 
+## Web
+
+Both apps support Chrome:
+
+```powershell
+cd apps/staff
+flutter run -d chrome
+```
+
+```powershell
+cd apps/customer
+flutter run -d chrome
+```
+
+Web defaults to the real Firebase project. Staff web supports email/password
+sign-in; Google sign-in stays mobile-only. To use host emulators from web, pass
+`--dart-define=EMULATOR_HOST=localhost`.
+
+Build static web output with `flutter build web` inside either app.
+
 Physical devices use the real Firebase project. To use host emulators:
 
 ```powershell

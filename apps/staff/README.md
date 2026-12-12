@@ -103,6 +103,9 @@ Emulator UI: <http://localhost:4000>
 The app opens on the staff login screen. There is no customer interface here;
 customer tracking lives in the separate customer app.
 
+Chrome is supported with `flutter run -d chrome`. Web uses email/password only;
+Google sign-in remains mobile-only.
+
 Seeded demo accounts:
 
 | Role | Email | Password |

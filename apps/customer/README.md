@@ -72,6 +72,17 @@ Debug builds pick the emulator automatically:
 
 Emulator data is separate from the Firebase Console.
 
+## Web
+
+Chrome is supported:
+
+```bash
+flutter run -d chrome
+```
+
+Web uses the real Firebase project by default. Pass
+`--dart-define=EMULATOR_HOST=localhost` to use host emulators.
+
 ## Tests
 
 ```bash
