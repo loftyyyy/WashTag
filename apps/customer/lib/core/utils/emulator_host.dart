@@ -11,7 +11,8 @@ String? resolveEmulatorHost({
   required bool? isPhysicalDevice,
 }) {
   if (override.isNotEmpty) return override;
-  if (isWeb) return 'localhost';
+  // Web defaults to the real project; pass EMULATOR_HOST=localhost for emulators.
+  if (isWeb) return null;
   switch (platform) {
     case TargetPlatform.android:
       return isPhysicalDevice == false ? '10.0.2.2' : null;

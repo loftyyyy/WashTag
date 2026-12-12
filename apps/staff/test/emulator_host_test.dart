@@ -51,7 +51,7 @@ void main() {
     );
   });
 
-  test('desktop and web use localhost', () {
+  test('desktop uses localhost and web uses the real project', () {
     for (final target in [TargetPlatform.iOS, TargetPlatform.windows]) {
       expect(
         resolveEmulatorHost(
@@ -70,7 +70,7 @@ void main() {
         platform: TargetPlatform.android,
         isPhysicalDevice: null,
       ),
-      'localhost',
+      isNull,
     );
   });
 
