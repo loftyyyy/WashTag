@@ -5,7 +5,7 @@ import '../features/admin/admin_dashboard_screen.dart';
 import '../features/admin/inventory_audit_screen.dart';
 import '../features/admin/settings_screen.dart';
 import '../features/admin/staff_list_screen.dart';
-import '../features/auth/login_screen.dart';
+import '../features/auth/staff_login_screen.dart';
 import '../features/customer/customer_home_screen.dart';
 import '../features/customer/not_found_screen.dart';
 import '../features/customer/scan_screen.dart';
@@ -55,7 +55,10 @@ GoRouter buildRouter(AuthProvider auth) => GoRouter(
       path: '/not-found',
       builder: (context, state) => const NotFoundScreen(),
     ),
-    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const StaffLoginScreen(),
+    ),
     GoRoute(
       path: '/staff/orders',
       builder: (context, state) => const OrdersListScreen(),

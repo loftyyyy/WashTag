@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:washtag/app/theme.dart';
 import 'package:washtag/core/services/auth_provider.dart';
 import 'package:washtag/core/services/settings_service.dart';
-import 'package:washtag/features/auth/login_screen.dart';
+import 'package:washtag/features/auth/staff_login_screen.dart';
 import 'package:washtag/features/customer/customer_home_screen.dart';
 import 'package:washtag/features/customer/not_found_screen.dart';
 
@@ -15,8 +15,9 @@ import '../helpers/fixtures.dart';
 
 void main() {
   group('BB-CUST001 customer home and no-login entry points', () {
-    testWidgets('renders without auth and navigates to scan/upload/login',
-        (tester) async {
+    testWidgets('renders without auth and navigates to scan/upload/login', (
+      tester,
+    ) async {
       usePhoneSurface(tester);
       final db = FakeFirebaseFirestore();
       await seedSettings(db);
@@ -103,8 +104,9 @@ void main() {
   });
 
   group('BB-CUST003 invalid or expired QR recovery', () {
-    testWidgets('not-found screen offers scan and upload recovery',
-        (tester) async {
+    testWidgets('not-found screen offers scan and upload recovery', (
+      tester,
+    ) async {
       usePhoneSurface(tester);
       final router = GoRouter(
         initialLocation: '/not-found',
@@ -131,10 +133,7 @@ void main() {
         ],
       );
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: buildAppTheme(),
-          routerConfig: router,
-        ),
+        MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
       );
       await tester.pumpAndSettle();
 
@@ -155,7 +154,7 @@ void main() {
       when(() => auth.errorMessage).thenReturn('Incorrect email or password.');
       await pumpScreen(
         tester,
-        const LoginScreen(),
+        const StaffLoginScreen(),
         providers: [Provider<AuthProvider>.value(value: auth)],
       );
 
@@ -172,11 +171,10 @@ void main() {
     testWidgets('submits valid credentials to AuthProvider', (tester) async {
       usePhoneSurface(tester);
       final auth = mockAuth(signedIn: false);
-      when(() => auth.signInWithEmail(any(), any()))
-          .thenAnswer((_) async {});
+      when(() => auth.signInWithEmail(any(), any())).thenAnswer((_) async {});
       await pumpScreen(
         tester,
-        const LoginScreen(),
+        const StaffLoginScreen(),
         providers: [Provider<AuthProvider>.value(value: auth)],
       );
 
