@@ -13,7 +13,7 @@ Future<bool> confirmStatusChange(
     builder: (dialogContext) => AlertDialog(
       title: Text('Move order #${order.orderNumber} to ${status.shortLabel}?'),
       content: Text(
-        'This changes the customer tracking screen from '
+        'This changes the customer app from '
         '${order.status.shortLabel} to ${status.shortLabel}. '
         'Confirm only when the laundry has reached this stage.',
       ),

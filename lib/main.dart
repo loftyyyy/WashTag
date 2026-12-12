@@ -94,7 +94,6 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
         firestore: firestore,
         inventory: inventoryService,
       );
-      final trackingService = TrackingService(firestore: firestore);
 
       final app = MultiProvider(
         providers: [
@@ -105,7 +104,6 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
           Provider.value(value: inventoryService),
           Provider.value(value: staffService),
           Provider.value(value: reportService),
-          Provider.value(value: trackingService),
         ],
         child: WashTagApp(auth: authProvider),
       );
@@ -127,13 +125,8 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
         duration: const Duration(milliseconds: 350),
         switchInCurve: Curves.easeOut,
         switchOutCurve: Curves.easeIn,
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          children: [
-            ...previous,
-            ?current,
-          ],
-        ),
+        layoutBuilder: (current, previous) =>
+            Stack(fit: StackFit.expand, children: [...previous, ?current]),
         child: _app == null
             ? MaterialApp(
                 key: const ValueKey('splash'),
@@ -148,10 +141,7 @@ class _WashTagBootstrapState extends State<WashTagBootstrap> {
                   },
                 ),
               )
-            : KeyedSubtree(
-                key: const ValueKey('app'),
-                child: _app!,
-              ),
+            : KeyedSubtree(key: const ValueKey('app'), child: _app!),
       ),
     );
   }
@@ -171,9 +161,9 @@ class _WashTagAppState extends State<WashTagApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'WashTag',
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        routerConfig: _router,
-      );
+    title: 'WashTag',
+    debugShowCheckedModeBanner: false,
+    theme: buildAppTheme(),
+    routerConfig: _router,
+  );
 }

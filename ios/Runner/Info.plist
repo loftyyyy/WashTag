@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>WashTag</string>
+	<string>WashTag Staff</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

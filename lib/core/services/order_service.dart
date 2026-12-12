@@ -4,7 +4,6 @@ import '../models/app_user.dart';
 import '../models/inventory.dart';
 import '../models/order.dart';
 import '../models/shop_settings.dart';
-import '../models/tracking_order.dart';
 import '../utils/date_validation.dart';
 import '../utils/masking.dart';
 import '../utils/token_parser.dart';
@@ -401,17 +400,4 @@ class OrderService {
         ? null
         : Timestamp.fromDate(order.claimedAt!.add(const Duration(days: 3))),
   };
-}
-
-class TrackingService {
-  TrackingService({FirebaseFirestore? firestore})
-    : _db = firestore ?? FirebaseFirestore.instance;
-
-  final FirebaseFirestore _db;
-
-  Stream<TrackingOrder?> watch(String token) => _db
-      .collection('tracking')
-      .doc(token)
-      .snapshots()
-      .map((doc) => doc.exists ? TrackingOrder.fromDoc(doc) : null);
 }

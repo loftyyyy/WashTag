@@ -6,11 +6,6 @@ import '../features/admin/inventory_audit_screen.dart';
 import '../features/admin/settings_screen.dart';
 import '../features/admin/staff_list_screen.dart';
 import '../features/auth/staff_login_screen.dart';
-import '../features/customer/customer_home_screen.dart';
-import '../features/customer/not_found_screen.dart';
-import '../features/customer/scan_screen.dart';
-import '../features/customer/tracking_screen.dart';
-import '../features/customer/upload_screen.dart';
 import '../features/inventory/inventory_list_screen.dart';
 import '../features/inventory/item_details_screen.dart';
 import '../features/inventory/restock_screen.dart';
@@ -25,35 +20,26 @@ import '../features/reports/daily_summary_screen.dart';
 import '../core/services/auth_provider.dart';
 
 GoRouter buildRouter(AuthProvider auth) => GoRouter(
-  initialLocation: '/',
+  initialLocation: '/login',
   refreshListenable: auth,
   redirect: (context, state) {
     final path = state.matchedLocation;
-    final staffArea = path.startsWith('/staff') || path.startsWith('/admin');
-    if (!auth.initialized) {
-      return staffArea ? '/login' : null;
-    }
-    if (staffArea && !auth.isSignedIn) return '/login';
+    if (!auth.initialized) return null;
     if (path == '/login' && auth.isSignedIn) {
       return auth.isAdmin ? '/admin' : '/staff/orders';
     }
+    if (!auth.isSignedIn) return '/login';
     if (path.startsWith('/admin') && !auth.isAdmin) {
       return '/staff/orders';
     }
     return null;
   },
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const CustomerHomeScreen()),
-    GoRoute(path: '/scan', builder: (context, state) => const ScanScreen()),
-    GoRoute(path: '/upload', builder: (context, state) => const UploadScreen()),
     GoRoute(
-      path: '/track/:token',
-      builder: (context, state) =>
-          TrackingScreen(token: state.pathParameters['token'] ?? ''),
-    ),
-    GoRoute(
-      path: '/not-found',
-      builder: (context, state) => const NotFoundScreen(),
+      path: '/',
+      redirect: (context, state) => auth.isSignedIn
+          ? (auth.isAdmin ? '/admin' : '/staff/orders')
+          : '/login',
     ),
     GoRoute(
       path: '/login',

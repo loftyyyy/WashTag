@@ -5,7 +5,8 @@ import 'package:provider/provider.dart';
 import '../../app/theme.dart';
 import '../../core/services/auth_provider.dart';
 
-class StaffScaffold extends StatelessWidget {  const StaffScaffold({
+class StaffScaffold extends StatelessWidget {
+  const StaffScaffold({
     super.key,
     required this.title,
     required this.child,
@@ -48,8 +49,9 @@ class StaffScaffold extends StatelessWidget {  const StaffScaffold({
             : child,
       ),
       floatingActionButton: floatingActionButton,
-      bottomNavigationBar:
-          showNav ? AppBottomNav(isAdmin: isAdmin, path: path) : null,
+      bottomNavigationBar: showNav
+          ? AppBottomNav(isAdmin: isAdmin, path: path)
+          : null,
     );
   }
 }
@@ -59,7 +61,7 @@ Future<void> _confirmLogout(BuildContext context) async {
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('Log out?'),
-      content: const Text('You will return to the customer view.'),
+      content: const Text('You will return to the staff login screen.'),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -74,7 +76,7 @@ Future<void> _confirmLogout(BuildContext context) async {
   );
   if (confirmed != true || !context.mounted) return;
   await context.read<AuthProvider>().signOut();
-  if (context.mounted) context.go('/');
+  if (context.mounted) context.go('/login');
 }
 
 class AppBottomNav extends StatelessWidget {
@@ -100,7 +102,8 @@ class AppBottomNav extends StatelessWidget {
 
     int selected = 0;
     if (isAdmin) {
-      if (path.startsWith('/staff/inventory') || path.startsWith('/admin/inventory')) {
+      if (path.startsWith('/staff/inventory') ||
+          path.startsWith('/admin/inventory')) {
         selected = 2;
       } else if (path.startsWith('/admin/staff')) {
         selected = 3;

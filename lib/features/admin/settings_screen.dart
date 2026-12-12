@@ -83,11 +83,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           throw Exception('Enter the shop name.');
         }
         await context.read<SettingsProvider>().save(
-              settings.copyWith(
-                shopName: name.text.trim(),
-                shopPhone: phone.text.trim(),
-              ),
-            );
+          settings.copyWith(
+            shopName: name.text.trim(),
+            shopPhone: phone.text.trim(),
+          ),
+        );
       },
     );
     name.dispose();
@@ -104,11 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         _NumberField(label: 'Price per load', controller: load, prefix: '₱ '),
         const SizedBox(height: 12),
-        _NumberField(
-          label: 'Max kg per load',
-          controller: maxKg,
-          suffix: 'kg',
-        ),
+        _NumberField(label: 'Max kg per load', controller: maxKg, suffix: 'kg'),
         const SizedBox(height: 12),
         _NumberField(label: 'Bleach add-on', controller: bleach, prefix: '₱ '),
         const SizedBox(height: 12),
@@ -136,13 +132,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           throw Exception('Enter a valid fold and pack price.');
         }
         await context.read<SettingsProvider>().save(
-              settings.copyWith(
-                pricePerLoad: price,
-                maxKgPerLoad: max,
-                bleachPrice: bleachPrice,
-                foldPackPrice: foldPrice,
-              ),
-            );
+          settings.copyWith(
+            pricePerLoad: price,
+            maxKgPerLoad: max,
+            bleachPrice: bleachPrice,
+            foldPackPrice: foldPrice,
+          ),
+        );
       },
     );
     load.dispose();
@@ -152,10 +148,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _editUsage(ShopSettings settings) async {
-    final detergent =
-        TextEditingController(text: '${settings.detergentMlPerLoad}');
-    final bleach =
-        TextEditingController(text: '${settings.bleachMlPerLoad}');
+    final detergent = TextEditingController(
+      text: '${settings.detergentMlPerLoad}',
+    );
+    final bleach = TextEditingController(text: '${settings.bleachMlPerLoad}');
     final turnaround = TextEditingController(
       text: '${settings.defaultTurnaroundHours}',
     );
@@ -197,12 +193,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final items = await inventory.getItems();
         if (!mounted) return;
         await context.read<SettingsProvider>().save(
-              settings.copyWith(
-                detergentMlPerLoad: detergentMl,
-                bleachMlPerLoad: bleachMl,
-                defaultTurnaroundHours: hours,
-              ),
-            );
+          settings.copyWith(
+            detergentMlPerLoad: detergentMl,
+            bleachMlPerLoad: bleachMl,
+            defaultTurnaroundHours: hours,
+          ),
+        );
         // shortcut: settings and item usage are separate documents, so a
         // failure between them can leave them out of sync; deduction falls
         // back to the item value or settings value, so orders still work.
@@ -265,9 +261,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             );
           }
         }
-        await context
-            .read<SettingsProvider>()
-            .save(settings.copyWith(extraFeePresets: list));
+        await context.read<SettingsProvider>().save(
+          settings.copyWith(extraFeePresets: list),
+        );
       },
     );
     label.dispose();
@@ -279,12 +275,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ExtraFeePreset preset,
   ) async {
     await context.read<SettingsProvider>().save(
-          settings.copyWith(
-            extraFeePresets: settings.extraFeePresets
-                .where((item) => item.id != preset.id)
-                .toList(),
-          ),
-        );
+      settings.copyWith(
+        extraFeePresets: settings.extraFeePresets
+            .where((item) => item.id != preset.id)
+            .toList(),
+      ),
+    );
   }
 
   Future<void> _editBrand(InventoryItem item) async {
@@ -299,9 +295,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (parsed == null || parsed <= 0) {
           throw Exception('Enter a valid price.');
         }
-        await context
-            .read<InventoryService>()
-            .updateItem(item.id, unitPrice: parsed);
+        await context.read<InventoryService>().updateItem(
+          item.id,
+          unitPrice: parsed,
+        );
       },
     );
     price.dispose();
@@ -322,11 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        _NumberField(
-          label: 'Price per pack',
-          controller: price,
-          prefix: '₱ ',
-        ),
+        _NumberField(label: 'Price per pack', controller: price, prefix: '₱ '),
         const SizedBox(height: 12),
         _NumberField(
           label: 'Initial packs',
@@ -349,18 +342,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final actor = context.read<AuthProvider>().user;
         if (actor == null) return;
         await context.read<InventoryService>().createItem(
-              item: InventoryItem(
-                id: '',
-                name: name.text.trim(),
-                category: InventoryCategory.softener,
-                quantity: 0,
-                reorderLevel: 10,
-                unitPrice: parsed,
-                active: true,
-              ),
-              initialQuantity: stock,
-              actor: actor,
-            );
+          item: InventoryItem(
+            id: '',
+            name: name.text.trim(),
+            category: InventoryCategory.softener,
+            quantity: 0,
+            reorderLevel: 10,
+            unitPrice: parsed,
+            active: true,
+          ),
+          initialQuantity: stock,
+          actor: actor,
+        );
       },
     );
     name.dispose();
@@ -387,7 +380,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (confirmed != true || !mounted) return;
     await context.read<AuthProvider>().signOut();
-    if (mounted) context.go('/');
+    if (mounted) context.go('/login');
   }
 
   @override
@@ -424,7 +417,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Row(
                         children: [
-                          const Expanded(child: SectionTitle('Softener brands')),
+                          const Expanded(
+                            child: SectionTitle('Softener brands'),
+                          ),
                           TextButton.icon(
                             onPressed: _addBrand,
                             icon: const Icon(Icons.add, size: 18),
@@ -436,16 +431,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       StreamBuilder<List<InventoryItem>>(
                         stream: _brandsStream,
                         builder: (context, snapshot) {
-                          final brands = (snapshot.data ?? const <InventoryItem>[])
-                              .where((item) =>
-                                  item.category == InventoryCategory.softener)
-                              .toList();
+                          final brands =
+                              (snapshot.data ?? const <InventoryItem>[])
+                                  .where(
+                                    (item) =>
+                                        item.category ==
+                                        InventoryCategory.softener,
+                                  )
+                                  .toList();
                           if (brands.isEmpty) {
                             return Text(
                               'No brands yet.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: AppColors.muted),
                             );
                           }
@@ -516,9 +513,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             Text(
                               formatPeso(preset.amount),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
+                              style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(fontWeight: FontWeight.w500),
                             ),
                             IconButton(
@@ -556,10 +551,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const Icon(Icons.badge_outlined, size: 20),
                       const SizedBox(width: 12),
                       const Expanded(child: Text('Staff accounts')),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: AppColors.muted,
-                      ),
+                      const Icon(Icons.chevron_right, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -598,17 +590,13 @@ class _SettingsRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
+                  style: Theme.of(context).textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
+                  style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: AppColors.muted),
                 ),
               ],
@@ -700,9 +688,7 @@ class _EditorSheetBodyState extends State<_EditorSheetBody> {
             Expanded(
               child: Text(
                 widget.title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
+                style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
@@ -715,19 +701,12 @@ class _EditorSheetBodyState extends State<_EditorSheetBody> {
         ),
         const SizedBox(height: 8),
         if (_error != null) ...[
-          CalloutBox(
-            tone: AppPillTone.warning,
-            child: Text(_error!),
-          ),
+          CalloutBox(tone: AppPillTone.warning, child: Text(_error!)),
           const SizedBox(height: 12),
         ],
         ...widget.children,
         const SizedBox(height: 20),
-        AppPrimaryButton(
-          'Save',
-          busy: _saving,
-          onPressed: _save,
-        ),
+        AppPrimaryButton('Save', busy: _saving, onPressed: _save),
       ],
     );
   }

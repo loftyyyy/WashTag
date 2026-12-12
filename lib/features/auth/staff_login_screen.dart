@@ -107,8 +107,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Staff portal. Customer tracking stays separate '
-                              'and needs no account.',
+                              'Staff portal. Admin and staff access only.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.accentText,
                               ),
@@ -193,13 +192,6 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                       'Continue with Google',
                       onPressed: auth.busy ? null : _google,
                       icon: Icons.g_mobiledata,
-                    ),
-                    const SizedBox(height: 24),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => context.go('/'),
-                        child: const Text('Back to customer view'),
-                      ),
                     ),
                   ],
                 ),
