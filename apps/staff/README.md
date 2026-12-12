@@ -4,7 +4,7 @@ WashTag Staff is the Flutter + Firebase app for laundry shop staff and admins in
 Davao City. Staff create orders, price by load, finalize a drying fee, take
 cash, and manage detergent, bleach, and softener inventory.
 
-Customers use the separate **WashTag Customer** app in `../WashTag-customer`.
+Customers use the separate **WashTag Customer** app in `../customer`.
 This app contains no customer screens or routes.
 
 ## Stack
@@ -164,7 +164,7 @@ firebase emulators:exec --only firestore "npm --prefix firebase test"
 ```
 
 See `TEST_TRACEABILITY.md` for the staff-side mapping. Customer flow tests live
-in `../WashTag-customer`. Integration-level checks that need a physical device
+in `../customer`. Integration-level checks that need a physical device
 or the emulator network toggle are listed there as manual.
 
 Rules tests prove:
@@ -209,7 +209,7 @@ Rules tests prove:
     rules/turnaround, and fee presets using the pencil icons.
 11. **Staff accounts**: add a staff email, deactivate/reactivate it. A
     deactivated account is signed out and cannot read orders.
-12. **Customer app**: open `../WashTag-customer`, scan or upload the QR slip,
+12. **Customer app**: open `../customer`, scan or upload the QR slip,
     and watch each confirmed status change appear live.
 
 ## Business rules enforced in code

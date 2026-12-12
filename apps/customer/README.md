@@ -1,8 +1,8 @@
 # WashTag Customer
 
 Customer-only Flutter app for WashTag laundry shops. Customers scan or upload
-the QR code on a claim slip and follow the order live. There is no account,
-no login, and no account.
+the QR code on a claim slip and follow the order live. There is no account or
+login.
 
 ## Stack
 
@@ -49,16 +49,16 @@ flutterfire configure --project=<project-id> --platforms=android
 
 ## Run locally with the Firebase Emulator Suite
 
-The seed script and emulator config live in the backend repository.
+The seed script and emulator config live at the monorepo root.
 
 ```bash
-# backend repo, terminal 1
+# monorepo root, terminal 1
 firebase emulators:start --only firestore
 
-# backend repo, terminal 2, first run only
+# monorepo root, terminal 2, first run only
 npm --prefix firebase run seed
 
-# customer repo, terminal 3
+# monorepo root/apps/customer, terminal 3
 flutter pub get
 flutter run
 ```
@@ -81,7 +81,7 @@ flutter test
 
 Widget tests cover the home entry points, camera scan, gallery upload, live
 tracking privacy, and small-screen text scaling. No backend rules test lives
-here; the shared Firestore rules are tested in the backend repository.
+here; the shared Firestore rules are tested from the monorepo root.
 
 ## Build
 
