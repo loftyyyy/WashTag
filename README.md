@@ -1,9 +1,11 @@
-# WashTag
+# WashTag Staff
 
-WashTag is a Flutter + Firebase app for small neighborhood laundry shops in
-Davao City. Customers track an order by scanning a QR slip, without an account.
-Staff create orders, price by load, finalize a drying fee, take cash, and manage
-detergent, bleach, and softener inventory.
+WashTag Staff is the Flutter + Firebase app for laundry shop staff and admins in
+Davao City. Staff create orders, price by load, finalize a drying fee, take
+cash, and manage detergent, bleach, and softener inventory.
+
+Customers use the separate **WashTag Customer** app in `../WashTag-customer`.
+This app contains no customer screens or routes.
 
 ## Stack
 
@@ -19,9 +21,6 @@ detergent, bleach, and softener inventory.
   figures, **Inter** for body text and labels. No runtime font downloads.
 - `lib/app/theme.dart` owns the shared palette, type hierarchy, cards, inputs,
   buttons, and status-pill styling. Metrics use tabular figures for alignment.
-- Customer and staff views are separate screens. Customer files contain no staff
-  routes, roles, links, or hints. Staff login lives in
-  `lib/features/auth/staff_login_screen.dart`.
 
 ## Project layout
 
@@ -30,8 +29,7 @@ lib/
   app/          theme, router
   core/         models, services, utils, shared widgets
   features/
-    customer/   home, scan, upload, tracking, not found
-    auth/       staff login
+    auth/       staff login only
     orders/     list, new order, softener picker, QR slip, details, fees
     inventory/  list, item details, restock
     reports/    summary (daily, weekly, monthly, custom range)
@@ -44,7 +42,11 @@ firebase/       rules, indexes source, rules tests, seed script
 
 The app is configured for the Firebase project **`washtag-b1212`**
 (`android/app/google-services.json` and `lib/firebase_options.dart` are
-committed). To use another project:
+committed). The customer app uses the same project with its own
+`com.example.washtag.customer` app registrations, so both apps can be installed
+side by side.
+
+To use another project:
 
 ```bash
 firebase login
@@ -98,8 +100,8 @@ Firestore rules deployed (see below).
 
 Emulator UI: <http://localhost:4000>
 
-The customer home has no staff login link or staff route. Staff open the staff
-portal by navigating to `/login` directly.
+The app opens on the staff login screen. There is no customer interface here;
+customer tracking lives in the separate customer app.
 
 Seeded demo accounts:
 
@@ -118,7 +120,8 @@ There is no local database. All app data is in Cloud Firestore:
 
 - `orders/{orderId}` — full private order, staff/admin only.
 - `orders/{orderId}/statusHistory` — status changes.
-- `tracking/{token}` — public customer copy, readable only by exact token.
+- `tracking/{token}` — public customer copy read by the separate customer app,
+  readable only by exact token.
 - `inventoryItems` and `inventoryItems/{id}/stockMovements` — each movement
   stores reason, delta, item context, staff name/email/role, and timestamp.
 - `users`, `settings/shop`, `counters/orders`, and `public/shop`.
@@ -160,9 +163,9 @@ flutter test test/widget
 firebase emulators:exec --only firestore "npm --prefix firebase test"
 ```
 
-See `TEST_TRACEABILITY.md` for the mapping from the 27 test cases to tests.
-Integration-level checks that need a physical device or the emulator network
-toggle are listed there as manual.
+See `TEST_TRACEABILITY.md` for the staff-side mapping. Customer flow tests live
+in `../WashTag-customer`. Integration-level checks that need a physical device
+or the emulator network toggle are listed there as manual.
 
 Rules tests prove:
 
@@ -176,47 +179,38 @@ Rules tests prove:
 ## Demo script
 
 1. **Start** the emulators and seed data, then `flutter run`.
-2. **Customer home** opens without login and shows no staff controls. Open the
-   staff portal by navigating to `/login` directly.
-3. Sign in as admin (`admin@washtag.app` / `admin12345`). The admin dashboard opens.
-4. Open **Orders → New order**. Enter a name and contact number, set weight to
+2. Sign in as admin (`admin@washtag.app` / `admin12345`). The admin dashboard opens.
+3. Open **Orders → New order**. Enter a name and contact number, set weight to
    **4.5 kg** (pill shows 1 load), choose **Downy x1**, tap
    **Create order and QR slip**. The estimated total is **₱145**.
-5. On the QR slip, tap **Share as image** or **Print slip**. Tap **Done**.
-6. Open **Order details**. Tap **Add extra fee**, select
+4. On the QR slip, tap **Share as image** or **Print slip**. Tap **Done**.
+5. Open **Order details**. Tap **Add extra fee**, select
    **Thick items drying fee ₱30**, and tap **Save and finalize price**.
    The total becomes **₱175** and is locked.
-7. Tap **Mark as paid (cash)**, then move the order through
+6. Tap **Mark as paid (cash)**, then move the order through
    **Washing → Drying → Ready for pickup → Mark claimed**. Every status change
-   asks for confirmation before it reaches the customer tracking screen.
-8. To test the customer flow without a second phone: open the QR slip, take a
-   screenshot/save the shared image, then on the customer home use
-   **Upload QR code from gallery** and choose the slip image. The read-only
-   tracking screen opens with the live status and final total.
-   Alternatively, the QR URL (`https://washtag.app/t/<token>`) can be pasted
-   into a QR image generator and scanned with **Scan QR code**.
-9. Change a stage in Order details while the tracking screen is open to see the
-   update appear live after confirming the change (for the claimed state the
-   price must be final and paid).
-10. **Inventory**: the 4.5 kg order deducted 100 ml detergent and 1 Downy pack.
-    Open **Inventory → Laundry detergent → Restock**, add 1000 ml, and check the
-    stock history. Use **Adjust count** to set an absolute count; both write a
-    stock movement.
-11. **Inventory audit log**: admin opens it from the history icon on Inventory
-    or the **Inventory audit log** button on the Dashboard. Every restock,
-    adjustment, and order deduction shows the item, delta, reason, staff
-    name/email/role, timestamp, and note.
-12. **Dashboard / Summary**: admin sees orders, cash collected, cash due, low
-    stock, and orders by status. The summary supports **Daily**, **Weekly**,
-    **Monthly**, and **Custom** ranges; custom has a date-range picker plus
-    **Last 30 days**, **Last 90 days**, and **This year** presets. Revenue
-    buckets adapt to the range, and admin can **Export** a range-aware CSV.
-    Staff can open the same summary from the bar-chart icon in the Orders header
-    (export stays admin-only).
-13. **Settings**: edit the shop name, prices, softener brand prices, usage
+   asks for confirmation before it reaches the customer app.
+7. **Inventory**: the 4.5 kg order deducted 100 ml detergent and 1 Downy pack.
+   Open **Inventory → Laundry detergent → Restock**, add 1000 ml, and check the
+   stock history. Use **Adjust count** to set an absolute count; both write a
+   stock movement.
+8. **Inventory audit log**: admin opens it from the history icon on Inventory
+   or the **Inventory audit log** button on the Dashboard. Every restock,
+   adjustment, and order deduction shows the item, delta, reason, staff
+   name/email/role, timestamp, and note.
+9. **Dashboard / Summary**: admin sees orders, cash collected, cash due, low
+   stock, and orders by status. The summary supports **Daily**, **Weekly**,
+   **Monthly**, and **Custom** ranges; custom has a date-range picker plus
+   **Last 30 days**, **Last 90 days**, and **This year** presets. Revenue
+   buckets adapt to the range, and admin can **Export** a range-aware CSV.
+   Staff can open the same summary from the bar-chart icon in the Orders header
+   (export stays admin-only).
+10. **Settings**: edit the shop name, prices, softener brand prices, usage
     rules/turnaround, and fee presets using the pencil icons.
-14. **Staff accounts**: add a staff email, deactivate/reactivate it. A
+11. **Staff accounts**: add a staff email, deactivate/reactivate it. A
     deactivated account is signed out and cannot read orders.
+12. **Customer app**: open `../WashTag-customer`, scan or upload the QR slip,
+    and watch each confirmed status change appear live.
 
 ## Business rules enforced in code
 
@@ -226,8 +220,8 @@ Rules tests prove:
   locked.
 - Claiming requires `priceFinal == true` and `paymentStatus == 'paid'`.
 - Cash only: `paymentNote` is always `cash_at_pickup`; there is no payment UI.
-- Customers never sign in. `tracking/{token}` is readable only by exact token
-  and cannot be listed.
+- The customer app reads `tracking/{token}` without an account. That collection
+  is readable only by exact token and cannot be listed.
 - Every order/tracking change is written in one transaction; order creation also
   writes the counter, inventory deductions, and stock movements in that same
   transaction.
