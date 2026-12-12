@@ -67,20 +67,38 @@ void main() {
       usePhoneSurface(tester);
       final db = FakeFirebaseFirestore();
       await seedInventory(db);
-      await db
+      final movements = db
           .collection('inventoryItems')
           .doc('detergent')
-          .collection('stockMovements')
-          .doc('restock')
-          .set({
-            'delta': 250.0,
-            'reason': 'restock',
-            'note': 'Delivery',
-            'by': 'Admin User',
-            'byEmail': 'admin@washtag.app',
-            'byRole': 'admin',
-            'at': Timestamp.fromDate(DateTime.now()),
-          });
+          .collection('stockMovements');
+      final now = Timestamp.fromDate(DateTime.now());
+      await movements.doc('restock').set({
+        'delta': 250.0,
+        'reason': 'restock',
+        'note': 'Delivery',
+        'by': 'Admin User',
+        'byEmail': 'admin@washtag.app',
+        'byRole': 'admin',
+        'at': now,
+      });
+      await movements.doc('adjustment').set({
+        'delta': -20.0,
+        'reason': 'adjustment',
+        'note': 'Physical count',
+        'by': 'Staff User',
+        'byEmail': 'staff@washtag.app',
+        'byRole': 'staff',
+        'at': now,
+      });
+      await movements.doc('order').set({
+        'delta': -100.0,
+        'reason': 'order',
+        'note': 'Order #1001',
+        'by': 'Admin User',
+        'byEmail': 'admin@washtag.app',
+        'byRole': 'admin',
+        'at': now,
+      });
       final router = GoRouter(
         initialLocation: '/admin/inventory-audit',
         routes: [
@@ -108,11 +126,37 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Inventory change log'), findsOneWidget);
-      expect(find.text('Laundry detergent'), findsOneWidget);
+      expect(find.text('Laundry detergent'), findsWidgets);
       expect(find.text('+250 ml'), findsOneWidget);
-      expect(find.text('Admin User'), findsOneWidget);
-      expect(find.text('admin@washtag.app · Admin'), findsOneWidget);
+      expect(find.text('Admin User'), findsWidgets);
+      expect(find.text('admin@washtag.app · Admin'), findsWidgets);
       expect(find.text('Delivery'), findsOneWidget);
+      expect(find.text('Physical count'), findsOneWidget);
+      expect(find.text('Order #1001'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Restock'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delivery'), findsOneWidget);
+      expect(find.text('Physical count'), findsNothing);
+      expect(find.text('Order #1001'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Adjustment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delivery'), findsNothing);
+      expect(find.text('Physical count'), findsOneWidget);
+      expect(find.text('Order #1001'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Order deduction'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delivery'), findsNothing);
+      expect(find.text('Physical count'), findsNothing);
+      expect(find.text('Order #1001'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delivery'), findsOneWidget);
+      expect(find.text('Physical count'), findsOneWidget);
+      expect(find.text('Order #1001'), findsOneWidget);
     });
   });
 }

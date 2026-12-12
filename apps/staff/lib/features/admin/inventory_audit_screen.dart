@@ -17,6 +17,7 @@ class InventoryAuditScreen extends StatefulWidget {
 
 class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
   Future<List<InventoryAuditEntry>>? _future;
+  StockReason? _filter;
 
   @override
   void didChangeDependencies() {
@@ -58,12 +59,17 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
             );
           }
           final entries = snapshot.data ?? const <InventoryAuditEntry>[];
+          final visible = _filter == null
+              ? entries
+              : entries
+                    .where((entry) => entry.movement.reason == _filter)
+                    .toList(growable: false);
           return RefreshIndicator(
             onRefresh: () async => _reload(),
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(24),
-              itemCount: entries.isEmpty ? 2 : entries.length + 1,
+              itemCount: visible.isEmpty ? 2 : visible.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return Padding(
@@ -91,20 +97,49 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
                             color: AppColors.muted,
                           ),
                         ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final reason in <StockReason?>[
+                              null,
+                              ...StockReason.values,
+                            ])
+                              ChoiceChip(
+                                label: Text(reason?.label ?? 'All'),
+                                selected: _filter == reason,
+                                showCheckmark: false,
+                                onSelected: (_) =>
+                                    setState(() => _filter = reason),
+                                labelStyle: TextStyle(
+                                  color: _filter == reason
+                                      ? AppColors.accentText
+                                      : AppColors.muted,
+                                  fontWeight: _filter == reason
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   );
                 }
-                if (entries.isEmpty) {
+                if (visible.isEmpty) {
                   return EmptyView(
-                    title: 'No changes recorded yet',
-                    message:
-                        'Restocks, count adjustments and order deductions '
-                        'will appear here.',
+                    title: _filter == null
+                        ? 'No changes recorded yet'
+                        : 'No matching changes',
+                    message: _filter == null
+                        ? 'Restocks, count adjustments and order deductions '
+                              'will appear here.'
+                        : 'No ${_filter!.label.toLowerCase()} records found.',
                     icon: Icons.history,
                   );
                 }
-                final entry = entries[index - 1];
+                final entry = visible[index - 1];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _AuditCard(entry: entry),
