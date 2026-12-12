@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -187,12 +188,23 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                       busy: auth.busy,
                       onPressed: _submit,
                     ),
-                    const SizedBox(height: 12),
-                    AppOutlinedButton(
-                      'Continue with Google',
-                      onPressed: auth.busy ? null : _google,
-                      icon: Icons.g_mobiledata,
-                    ),
+                    if (!kIsWeb) ...[
+                      const SizedBox(height: 12),
+                      AppOutlinedButton(
+                        'Continue with Google',
+                        onPressed: auth.busy ? null : _google,
+                        icon: Icons.g_mobiledata,
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'Google sign-in is available in the mobile app. '
+                        'Use email and password on web.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
