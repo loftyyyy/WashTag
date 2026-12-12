@@ -1,0 +1,136 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'app/router.dart';
+import 'app/splash_screen.dart';
+import 'app/theme.dart';
+import 'core/services/settings_service.dart';
+import 'core/services/tracking_service.dart';
+import 'core/utils/emulator_host.dart';
+import 'firebase_options.dart';
+
+Future<bool?> _isPhysicalDevice() async {
+  if (kIsWeb) return null;
+  try {
+    final info = DeviceInfoPlugin();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return (await info.androidInfo).isPhysicalDevice;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return (await info.iosInfo).isPhysicalDevice;
+    }
+  } catch (_) {
+    // Treat an unknown device as physical; never point it at host-localhost.
+  }
+  return null;
+}
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const WashTagBootstrap());
+}
+
+class WashTagBootstrap extends StatefulWidget {
+  const WashTagBootstrap({super.key});
+
+  @override
+  State<WashTagBootstrap> createState() => _WashTagBootstrapState();
+}
+
+class _WashTagBootstrapState extends State<WashTagBootstrap> {
+  Widget? _app;
+  Object? _error;
+  bool _starting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    if (_starting) return;
+    _starting = true;
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+
+      if (kDebugMode) {
+        const hostOverride = String.fromEnvironment('EMULATOR_HOST');
+        final host = resolveEmulatorHost(
+          override: hostOverride,
+          isWeb: kIsWeb,
+          platform: defaultTargetPlatform,
+          isPhysicalDevice: await _isPhysicalDevice(),
+        );
+        if (host != null) {
+          FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+        }
+      }
+
+      final firestore = FirebaseFirestore.instance;
+      final app = MultiProvider(
+        providers: [
+          Provider.value(value: SettingsService(firestore: firestore)),
+          Provider.value(value: TrackingService(firestore: firestore)),
+        ],
+        child: const WashTagApp(),
+      );
+      if (!mounted) return;
+      setState(() => _app = app);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 350),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        layoutBuilder: (current, previous) =>
+            Stack(fit: StackFit.expand, children: [...previous, ?current]),
+        child: _app == null
+            ? MaterialApp(
+                key: const ValueKey('splash'),
+                title: 'WashTag',
+                debugShowCheckedModeBanner: false,
+                theme: buildAppTheme(),
+                home: SplashScreen(
+                  error: _error,
+                  onRetry: () {
+                    setState(() => _error = null);
+                    _start();
+                  },
+                ),
+              )
+            : KeyedSubtree(key: const ValueKey('app'), child: _app!),
+      ),
+    );
+  }
+}
+
+class WashTagApp extends StatelessWidget {
+  const WashTagApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: 'WashTag',
+    debugShowCheckedModeBanner: false,
+    theme: buildAppTheme(),
+    routerConfig: buildRouter(),
+  );
+}
