@@ -252,6 +252,6 @@ environment; Android is the verified target.
   not need to resolve. The app extracts the token from the URL or a bare
   32-char hex string.
 - `settings/shop` is staff-only. A sanitized `public/shop` document (name and
-  phone) powers the customer home and "Call shop".
+  phone) powers the separate customer app.
 - Google sign-in requires the Google provider enabled plus the signing SHA-1.
   Email/password works without Google.
