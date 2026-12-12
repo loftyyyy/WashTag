@@ -179,7 +179,7 @@ class _TrackingBody extends StatelessWidget {
         const SizedBox(height: 16),
         Center(
           child: Text(
-            'Show this screen to staff when you pick up.',
+            'Show this screen when you pick up.',
             style:
                 theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
           ),

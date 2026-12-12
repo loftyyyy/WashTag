@@ -24,14 +24,9 @@ class CustomerHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
+                  const Align(
                     alignment: Alignment.centerLeft,
-                    // Staff reach the portal with a long press, so customers
-                    // never see a staff login control.
-                    child: GestureDetector(
-                      onLongPress: () => context.push('/login'),
-                      child: const AppLogo(height: 30),
-                    ),
+                    child: AppLogo(height: 30),
                   ),
                   const SizedBox(height: 40),
                   Text(
