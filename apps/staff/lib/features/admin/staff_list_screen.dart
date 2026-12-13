@@ -61,7 +61,6 @@ class StaffListScreen extends StatelessWidget {
           icon: const Icon(AppIcons.add, size: 18),
           label: const Text('Add staff'),
         ),
-        const SizedBox(width: 8),
       ],
       padded: false,
       child: StreamBuilder<List<AppUser>>(

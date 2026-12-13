@@ -31,7 +31,6 @@ class InventoryListScreen extends StatelessWidget {
           icon: const Icon(AppIcons.add, size: 18),
           label: const Text('Restock'),
         ),
-        const SizedBox(width: 8),
       ],
       padded: false,
       child: StreamBuilder<List<InventoryItem>>(
@@ -125,7 +124,6 @@ class _InventoryRow extends StatelessWidget {
                 ),
               ),
               if (item.isSoftener && item.unitPrice != null) ...[
-                const SizedBox(width: 8),
                 Text(
                   '· ${formatPeso(item.unitPrice!)}/pack',
                   style: theme.textTheme.bodySmall?.copyWith(

@@ -45,7 +45,6 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
           style: AppButtonStyles.headerIcon(),
           icon: const Icon(AppIcons.refresh),
         ),
-        const SizedBox(width: 8),
       ],
       child: FutureBuilder<List<InventoryAuditEntry>>(
         future: _future,

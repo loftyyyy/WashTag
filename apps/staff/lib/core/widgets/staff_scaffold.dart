@@ -33,6 +33,24 @@ class StaffScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final isAdmin = context.watch<AuthProvider>().isAdmin;
     final path = GoRouterState.of(context).uri.path;
+    final compact = MediaQuery.sizeOf(context).width < 360;
+    final gap = SizedBox(width: compact ? 4 : 8);
+    final barActions = <Widget>[];
+    if (showNav) {
+      barActions.add(
+        IconButton(
+          tooltip: 'Log out',
+          onPressed: () => _confirmLogout(context),
+          icon: const Icon(AppIcons.logout, size: 20),
+          style: AppButtonStyles.headerIcon(),
+        ),
+      );
+    }
+    for (final action in actions ?? const <Widget>[]) {
+      if (barActions.isNotEmpty) barActions.add(gap);
+      barActions.add(action);
+    }
+    barActions.add(SizedBox(width: compact ? 8 : 12));
     return Scaffold(
       appBar: AppBar(
         backgroundColor: appBarColor,
@@ -42,17 +60,7 @@ class StaffScaffold extends StatelessWidget {
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, color: AppColors.border),
         ),
-        actions: [
-          if (showNav)
-            IconButton(
-              tooltip: 'Log out',
-              onPressed: () => _confirmLogout(context),
-              icon: const Icon(AppIcons.logout, size: 20),
-              style: AppButtonStyles.headerIcon(),
-            ),
-          ...?actions,
-          const SizedBox(width: 12),
-        ],
+        actions: barActions,
       ),
       body: SafeArea(
         child: padded

@@ -94,7 +94,6 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
             icon: const Icon(AppIcons.add, size: 18),
             label: const Text('New order'),
           ),
-        const SizedBox(width: 8),
       ],
       padded: false,
       child: StreamBuilder<List<WashOrder>>(
@@ -132,7 +131,6 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(width: 8),
                         const AppPill('Live', tone: AppPillTone.success),
                         const Spacer(),
                         SizedBox(
@@ -234,7 +232,6 @@ class _OrderCard extends StatelessWidget {
                 '#${order.orderNumber}',
                 style: AppTypography.orderId(context),
               ),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   order.customerName,

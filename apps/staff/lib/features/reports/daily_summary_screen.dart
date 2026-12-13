@@ -203,7 +203,6 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
             icon: const Icon(AppIcons.download, size: 18),
             label: const Text('Export'),
           ),
-        const SizedBox(width: 8),
       ],
       child: FutureBuilder<SummaryData>(
         future: _future,
