@@ -20,6 +20,8 @@ class AppColors {
 class AppFonts {
   static const display = 'Outfit';
   static const body = 'Inter';
+  static const metric = 'Manrope';
+  static const card = 'HankenGrotesk';
 }
 
 TextTheme buildAppTextTheme(TextTheme base) {
