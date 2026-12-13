@@ -12,36 +12,36 @@ import '../../core/widgets/staff_scaffold.dart';
 class StaffListScreen extends StatelessWidget {
   const StaffListScreen({super.key});
 
-  Future<void> _toggle(
-    BuildContext context,
-    AppUser user,
-    bool active,
-  ) async {
-    if (!active) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Deactivate ${user.name}?'),
-          content: const Text(
-            'They will be signed out and cannot use the app until reactivated.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Deactivate'),
-            ),
-          ],
+  Future<void> _toggle(BuildContext context, AppUser user) async {
+    final nextActive = !user.active;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          nextActive ? 'Reactivate ${user.name}?' : 'Deactivate ${user.name}?',
         ),
-      );
-      if (confirmed != true) return;
-    }
+        content: Text(
+          nextActive
+              ? 'They will be able to use the app again.'
+              : 'They will be signed out and cannot use the app until '
+                    'reactivated.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(nextActive ? 'Reactivate' : 'Deactivate'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     if (!context.mounted) return;
     try {
-      await context.read<StaffService>().setActive(user, !active);
+      await context.read<StaffService>().setActive(user, nextActive);
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -71,9 +71,7 @@ class StaffListScreen extends StatelessWidget {
             return const LoadingView();
           }
           if (snapshot.hasError) {
-            return const ErrorView(
-              message: 'Could not load staff accounts.',
-            );
+            return const ErrorView(message: 'Could not load staff accounts.');
           }
           final users = snapshot.data ?? const <AppUser>[];
           if (users.isEmpty) {
@@ -100,9 +98,7 @@ class StaffListScreen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               user.name,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -124,9 +120,7 @@ class StaffListScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         user.email,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
+                        style: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
@@ -135,14 +129,11 @@ class StaffListScreen extends StatelessWidget {
                         child: current?.docId == user.docId
                             ? Text(
                                 'This is your account.',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: AppColors.muted),
                               )
                             : TextButton(
-                                onPressed: () =>
-                                    _toggle(context, user, user.active),
+                                onPressed: () => _toggle(context, user),
                                 child: Text(
                                   user.active ? 'Deactivate' : 'Reactivate',
                                   style: TextStyle(
