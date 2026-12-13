@@ -129,7 +129,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                         Text(
                           'Today',
                           style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const AppPill('Live', tone: AppPillTone.success),
                         const Spacer(),

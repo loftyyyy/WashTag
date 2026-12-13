@@ -42,7 +42,7 @@ TextTheme buildAppTextTheme(TextTheme base) {
   TextStyle? display(
     TextStyle? style, {
     required double size,
-    FontWeight weight = FontWeight.w600,
+    FontWeight weight = FontWeight.w700,
     double spacing = -0.5,
     double height = 1.15,
   }) => style?.copyWith(
@@ -319,7 +319,7 @@ ThemeData buildAppTheme() {
       centerTitle: false,
       iconTheme: const IconThemeData(color: AppColors.ink),
       titleTextStyle: textTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: AppColors.ink,
       ),
     ),
