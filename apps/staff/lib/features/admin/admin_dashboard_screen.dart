@@ -346,33 +346,42 @@ class _StatusRow extends StatelessWidget {
               ),
             ),
           ),
-          if (active)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE6F4EC),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                '$count',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontFamily: AppFonts.metric,
-                  color: const Color(0xFF1E6B43),
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            )
-          else
-            Text(
-              '0',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: AppFonts.metric,
-                fontWeight: FontWeight.w700,
-                color: AppColors.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          SizedBox(
+            width: 44,
+            child: Center(
+              child: active
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6F4EC),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$count',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontFamily: AppFonts.metric,
+                          color: const Color(0xFF1E6B43),
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    )
+                  : Text(
+                      '0',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontFamily: AppFonts.metric,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.muted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
             ),
+          ),
         ],
       ),
     );
