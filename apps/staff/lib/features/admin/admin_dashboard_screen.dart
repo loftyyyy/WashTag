@@ -290,6 +290,9 @@ class _KpiCard extends StatelessWidget {
                 child: Text(
                   label,
                   style: theme.textTheme.bodySmall?.copyWith(
+                    fontFamily: AppFonts.card,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.ink,
                   ),
                 ),
@@ -304,9 +307,11 @@ class _KpiCard extends StatelessWidget {
             child: Text(
               value,
               style: theme.textTheme.titleLarge?.copyWith(
-                fontSize: 28,
+                fontFamily: AppFonts.metric,
+                fontSize: 32,
                 fontWeight: FontWeight.w700,
                 color: valueColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -341,6 +346,8 @@ class _StatusRow extends StatelessWidget {
             child: Text(
               status.label,
               style: theme.textTheme.bodyMedium?.copyWith(
+                fontFamily: AppFonts.card,
+                fontSize: 15,
                 color: active ? AppColors.ink : AppColors.muted,
                 fontWeight: active ? FontWeight.w500 : FontWeight.w400,
               ),
@@ -356,8 +363,10 @@ class _StatusRow extends StatelessWidget {
               child: Text(
                 '$count',
                 style: theme.textTheme.labelMedium?.copyWith(
+                  fontFamily: AppFonts.metric,
                   color: const Color(0xFF1E6B43),
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             )
@@ -365,7 +374,10 @@ class _StatusRow extends StatelessWidget {
             Text(
               '0',
               style: theme.textTheme.bodyMedium?.copyWith(
+                fontFamily: AppFonts.metric,
+                fontWeight: FontWeight.w700,
                 color: AppColors.muted,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
         ],
@@ -399,7 +411,11 @@ class _AllStockOk extends StatelessWidget {
         Expanded(
           child: Text(
             'All items are above their reorder level.',
-            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontFamily: AppFonts.card,
+              fontSize: 14,
+              color: AppColors.muted,
+            ),
           ),
         ),
       ],
@@ -427,6 +443,8 @@ class _LowStockRow extends StatelessWidget {
           child: Text(
             item.name,
             style: theme.textTheme.bodyMedium?.copyWith(
+              fontFamily: AppFonts.card,
+              fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -434,8 +452,10 @@ class _LowStockRow extends StatelessWidget {
         Text(
           '${item.quantityLabel} left',
           style: theme.textTheme.bodySmall?.copyWith(
+            fontFamily: AppFonts.metric,
             color: AppColors.warningText,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
