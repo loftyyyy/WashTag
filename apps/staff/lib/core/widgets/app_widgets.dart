@@ -330,11 +330,13 @@ class StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.accent = false,
+    this.icon,
   });
 
   final String label;
   final String value;
   final bool accent;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -349,11 +351,24 @@ class StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: accent ? AppColors.accentText : AppColors.muted,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: accent ? AppColors.accentText : AppColors.muted,
+                  ),
+                ),
+              ),
+              if (icon != null)
+                Icon(
+                  icon,
+                  size: 16,
+                  color: accent ? AppColors.accentText : AppColors.muted,
+                ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(

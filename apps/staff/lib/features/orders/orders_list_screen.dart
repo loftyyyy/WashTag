@@ -155,11 +155,16 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                           child: StatCard(
                             label: 'Orders',
                             value: '${today.length}',
+                            icon: AppIcons.receipt,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: StatCard(label: 'Loads', value: '$loads'),
+                          child: StatCard(
+                            label: 'Loads',
+                            value: '$loads',
+                            icon: AppIcons.scale,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -167,6 +172,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                             label: 'Cash',
                             value: formatPeso(cash),
                             accent: true,
+                            icon: AppIcons.payments,
                           ),
                         ),
                       ],
