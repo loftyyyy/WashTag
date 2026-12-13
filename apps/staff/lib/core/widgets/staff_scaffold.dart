@@ -60,6 +60,7 @@ class StaffScaffold extends StatelessWidget {
               ),
             ),
           ...?actions,
+          const SizedBox(width: 12),
         ],
       ),
       body: SafeArea(
