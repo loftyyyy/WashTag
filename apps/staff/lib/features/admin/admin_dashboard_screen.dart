@@ -98,7 +98,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           value: formatPeso(data.cashCollected),
                           icon: Icons.payments_outlined,
                           background: AppColors.accentSoft,
-                          borderColor: AppColors.accentSoft,
                           iconColor: AppColors.accentText,
                           valueColor: AppColors.accentText,
                         ),
@@ -110,7 +109,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           value: formatPeso(data.cashDue),
                           icon: Icons.receipt_long_outlined,
                           background: AppColors.warningSurface,
-                          borderColor: AppColors.warningSurface,
                           iconColor: AppColors.warningText,
                         ),
                       ),
@@ -223,13 +221,11 @@ class _DashboardCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.background = AppColors.surface,
-    this.borderColor = AppColors.border,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color background;
-  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +235,7 @@ class _DashboardCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A0F2A2E),
@@ -259,7 +255,6 @@ class _KpiCard extends StatelessWidget {
     required this.value,
     required this.icon,
     this.background = AppColors.surface,
-    this.borderColor = AppColors.border,
     this.iconColor = AppColors.muted,
     this.valueColor = AppColors.ink,
   });
@@ -268,7 +263,6 @@ class _KpiCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color background;
-  final Color borderColor;
   final Color iconColor;
   final Color valueColor;
 
@@ -278,7 +272,6 @@ class _KpiCard extends StatelessWidget {
     return _DashboardCard(
       padding: const EdgeInsets.all(14),
       background: background,
-      borderColor: borderColor,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
