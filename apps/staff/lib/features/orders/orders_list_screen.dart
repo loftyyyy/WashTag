@@ -125,12 +125,14 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
                           'Today',
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
+                        const SizedBox(width: 10),
                         const AppPill('Live', tone: AppPillTone.success),
                         const Spacer(),
                         SizedBox(
@@ -227,17 +229,22 @@ class _OrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 '#${order.orderNumber}',
                 style: AppTypography.orderId(context),
               ),
+              const SizedBox(width: 10),
+              const Icon(AppIcons.person, size: 16, color: AppColors.muted),
+              const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   order.customerName,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.muted,
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -252,17 +259,25 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Text(
-                '${formatWeight(order.weightKg)} kg · ${formatLoads(order.loads)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.muted,
+              const Icon(AppIcons.scale, size: 15, color: AppColors.muted),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  '${formatWeight(order.weightKg)} kg · ${formatLoads(order.loads)}',
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
+              const Icon(AppIcons.payments, size: 15, color: AppColors.muted),
+              const SizedBox(width: 4),
               Text(
                 '${order.priceFinal ? '' : 'est. '}${formatPeso(order.priceFinal ? order.total : order.estimatedTotal)}',
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

@@ -30,6 +30,7 @@ abstract final class AppIcons {
   static const person = Symbols.person;
   static const printIcon = Symbols.print;
   static const qrCode = Symbols.qr_code_2;
+  static const scale = Symbols.monitor_weight;
   static const qrScan = Symbols.qr_code_scanner;
   static const receipt = Symbols.receipt_long;
   static const refresh = Symbols.refresh;
