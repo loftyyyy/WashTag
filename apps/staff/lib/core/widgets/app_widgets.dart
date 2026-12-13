@@ -310,9 +310,7 @@ class StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent ? AppColors.accentSoft : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: accent ? AppColors.accentSoft : AppColors.border,
-        ),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

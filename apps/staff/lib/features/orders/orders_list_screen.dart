@@ -86,6 +86,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
         IconButton(
           tooltip: 'Daily summary',
           onPressed: () => context.push('/staff/summary'),
+          style: AppButtonStyles.headerIcon(),
           icon: const Icon(AppIcons.barChart),
         ),
         if (isAdmin)
