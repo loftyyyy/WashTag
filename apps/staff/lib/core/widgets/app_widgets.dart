@@ -102,6 +102,49 @@ class AppPill extends StatelessWidget {
   }
 }
 
+class AppChoiceChip extends StatelessWidget {
+  const AppChoiceChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      onSelected: onSelected,
+      labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: selected ? AppColors.primaryAction : AppColors.headerIcon,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      ),
+      side: const BorderSide(color: AppColors.secondaryBorder),
+      shape: const StadiumBorder(),
+      color: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return AppColors.surface;
+        }
+        if (states.contains(WidgetState.selected)) {
+          return AppColors.secondaryHover;
+        }
+        if (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.focused)) {
+          return AppColors.secondaryHover;
+        }
+        return AppColors.surface;
+      }),
+    );
+  }
+}
+
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton(
     this.label, {

@@ -16,6 +16,16 @@ class AppColors {
   static const warningText = Color(0xFF8A4A06);
   static const lowStock = Color(0xFFB45309);
   static const danger = Color(0xFFB3261E);
+
+  // Interactive control tokens.
+  static const primaryAction = Color(0xFF005C55);
+  static const primaryActionHover = Color(0xFF0F766E);
+  static const secondaryHover = Color(0xFFE6F4F1);
+  static const secondaryBorder = Color(0xFFBDC9C6);
+  static const destructive = Color(0xFFBA1A1A);
+  static const destructiveHover = Color(0xFFFFDAD6);
+  static const headerIcon = Color(0xFF3E4947);
+  static const headerIconHover = Color(0xFFF1F4F3);
 }
 
 /// Manrope carries headings and metrics; Hanken Grotesk is the UI body font.
@@ -126,6 +136,158 @@ class AppTypography {
   );
 }
 
+class AppButtonStyles {
+  static ButtonStyle filled(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return AppColors.primaryAction.withValues(alpha: 0.38);
+      }
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.primaryActionHover;
+      }
+      return AppColors.primaryAction;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? Colors.white.withValues(alpha: 0.7)
+          : Colors.white,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle outlined(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return AppColors.surface;
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.secondaryHover;
+      }
+      return AppColors.surface;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? AppColors.muted.withValues(alpha: 0.38)
+          : AppColors.primaryAction,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    side: WidgetStateProperty.resolveWith(
+      (states) => BorderSide(
+        color: states.contains(WidgetState.disabled)
+            ? AppColors.secondaryBorder.withValues(alpha: 0.38)
+            : AppColors.secondaryBorder,
+      ),
+    ),
+    minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle text(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return Colors.transparent;
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.secondaryHover;
+      }
+      return Colors.transparent;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? AppColors.muted.withValues(alpha: 0.38)
+          : AppColors.primaryAction,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle destructiveText(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.destructiveHover;
+      }
+      return Colors.transparent;
+    }),
+    foregroundColor: const WidgetStatePropertyAll(AppColors.destructive),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle headerIcon({bool scan = false}) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return AppColors.surface;
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return scan ? AppColors.secondaryHover : AppColors.headerIconHover;
+      }
+      return AppColors.surface;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed) ||
+              states.contains(WidgetState.focused)
+          ? AppColors.primaryAction
+          : AppColors.headerIcon,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    side: const WidgetStatePropertyAll(
+      BorderSide(color: AppColors.secondaryBorder),
+    ),
+    minimumSize: const WidgetStatePropertyAll(Size(40, 40)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+  );
+
+  static ButtonStyle destructiveIcon() => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.destructiveHover;
+      }
+      return Colors.transparent;
+    }),
+    foregroundColor: const WidgetStatePropertyAll(AppColors.destructive),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: const WidgetStatePropertyAll(Size(40, 40)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+  );
+}
+
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.light(
     primary: AppColors.accent,
@@ -198,38 +360,13 @@ ThemeData buildAppTheme() {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: AppColors.accent,
-        foregroundColor: Colors.white,
-        minimumSize: const Size(0, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
+      style: AppButtonStyles.filled(textTheme),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.accent,
-        minimumSize: const Size(0, 52),
-        side: const BorderSide(color: AppColors.accent),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppColors.accent,
-        ),
-      ),
+      style: AppButtonStyles.outlined(textTheme),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.accent,
-        minimumSize: const Size(44, 44),
-        textStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppColors.accent,
-        ),
-      ),
+      style: AppButtonStyles.text(textTheme),
     ),
     dividerTheme: const DividerThemeData(
       color: AppColors.border,
@@ -258,9 +395,9 @@ ThemeData buildAppTheme() {
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: AppColors.surface,
-      selectedColor: AppColors.accentSoft,
-      side: const BorderSide(color: AppColors.border),
-      labelStyle: textTheme.bodyMedium,
+      selectedColor: AppColors.secondaryHover,
+      side: const BorderSide(color: AppColors.secondaryBorder),
+      labelStyle: textTheme.bodyMedium?.copyWith(color: AppColors.headerIcon),
       shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     ),
