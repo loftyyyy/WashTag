@@ -282,9 +282,7 @@ class _KpiCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: AppFonts.card,
-                    fontSize: 14,
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                     color: AppColors.ink,
                   ),
@@ -299,13 +297,7 @@ class _KpiCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: AppFonts.metric,
-                fontSize: 32,
-                fontWeight: FontWeight.w700,
-                color: valueColor,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: AppTypography.metric(context, size: 32, color: valueColor),
             ),
           ),
         ],
@@ -339,7 +331,6 @@ class _StatusRow extends StatelessWidget {
             child: Text(
               status.label,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: AppFonts.card,
                 fontSize: 15,
                 color: active ? AppColors.ink : AppColors.muted,
                 fontWeight: active ? FontWeight.w500 : FontWeight.w400,
@@ -362,22 +353,20 @@ class _StatusRow extends StatelessWidget {
                       child: Text(
                         '$count',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontFamily: AppFonts.metric,
+                        style: AppTypography.metric(
+                          context,
+                          size: 12.5,
                           color: const Color(0xFF1E6B43),
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     )
                   : Text(
                       '0',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontFamily: AppFonts.metric,
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.metric(
+                        context,
+                        size: 14,
                         color: AppColors.muted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
             ),
@@ -403,21 +392,13 @@ class _AllStockOk extends StatelessWidget {
             color: Color(0xFFE6F4EC),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.check_rounded,
-            size: 18,
-            color: Color(0xFF1E6B43),
-          ),
+          child: const Icon(AppIcons.check, size: 18, color: Color(0xFF1E6B43)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             'All items are above their reorder level.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontFamily: AppFonts.card,
-              fontSize: 14,
-              color: AppColors.muted,
-            ),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
         ),
       ],
@@ -435,17 +416,12 @@ class _LowStockRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        const Icon(
-          Icons.warning_amber_rounded,
-          size: 18,
-          color: AppColors.lowStock,
-        ),
+        const Icon(AppIcons.warning, size: 18, color: AppColors.lowStock),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             item.name,
             style: theme.textTheme.bodyMedium?.copyWith(
-              fontFamily: AppFonts.card,
               fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
@@ -453,11 +429,10 @@ class _LowStockRow extends StatelessWidget {
         ),
         Text(
           '${item.quantityLabel} left',
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontFamily: AppFonts.metric,
+          style: AppTypography.metric(
+            context,
+            size: 12.5,
             color: AppColors.warningText,
-            fontWeight: FontWeight.w700,
-            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
