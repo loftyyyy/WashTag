@@ -235,7 +235,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                                           ? () => _setWeight(_weight - 0.1)
                                           : null,
                                       icon: const Icon(
-                                        Icons.remove,
+                                        AppIcons.remove,
                                         size: 18,
                                       ),
                                     ),
@@ -293,7 +293,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                                       onPressed: _weight < 100
                                           ? () => _setWeight(_weight + 0.1)
                                           : null,
-                                      icon: const Icon(Icons.add, size: 18),
+                                      icon: const Icon(AppIcons.add, size: 18),
                                     ),
                                   ),
                                 ],
@@ -377,7 +377,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                                         ?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                   const Icon(
-                                    Icons.chevron_right,
+                                    AppIcons.chevronRight,
                                     color: AppColors.muted,
                                   ),
                                 ],
@@ -488,12 +488,12 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.event_outlined, size: 18),
+                                const Icon(AppIcons.event, size: 18),
                                 const SizedBox(width: 8),
                                 Text(formatDateTime(readyAt)),
                                 const Spacer(),
                                 const Icon(
-                                  Icons.edit_outlined,
+                                  AppIcons.edit,
                                   size: 16,
                                   color: AppColors.accent,
                                 ),
@@ -532,7 +532,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                       AppPrimaryButton(
                         'Create order and QR slip',
                         busy: _creating,
-                        icon: Icons.qr_code_2,
+                        icon: AppIcons.qrCode,
                         onPressed: () => _create(settings),
                       ),
                       const SizedBox(height: 8),

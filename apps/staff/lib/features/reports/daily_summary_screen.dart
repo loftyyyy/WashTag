@@ -200,7 +200,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                     final data = await _future;
                     if (data != null && mounted) await _export(data);
                   },
-            icon: const Icon(Icons.download_outlined, size: 18),
+            icon: const Icon(AppIcons.download, size: 18),
             label: const Text('Export'),
           ),
         const SizedBox(width: 8),
@@ -282,18 +282,18 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                     runSpacing: 8,
                     children: [
                       ActionChip(
-                        avatar: const Icon(Icons.today_outlined, size: 16),
+                        avatar: const Icon(AppIcons.today, size: 16),
                         label: const Text('Last 30 days'),
                         onPressed: () => _lastDays(30),
                       ),
                       ActionChip(
-                        avatar: const Icon(Icons.date_range_outlined, size: 16),
+                        avatar: const Icon(AppIcons.dateRange, size: 16),
                         label: const Text('Last 90 days'),
                         onPressed: () => _lastDays(90),
                       ),
                       ActionChip(
                         avatar: const Icon(
-                          Icons.calendar_today_outlined,
+                          AppIcons.calendarToday,
                           size: 16,
                         ),
                         label: const Text('This year'),

@@ -51,7 +51,7 @@ class StaffScaffold extends StatelessWidget {
             IconButton(
               tooltip: 'Log out',
               onPressed: () => _confirmLogout(context),
-              icon: const Icon(Icons.logout, size: 20),
+              icon: const Icon(AppIcons.logout, size: 20),
               style: IconButton.styleFrom(
                 minimumSize: const Size(40, 40),
                 padding: const EdgeInsets.all(8),
@@ -111,15 +111,15 @@ class AppBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = isAdmin
         ? const [
-            (Icons.space_dashboard_outlined, 'Dashboard', '/admin'),
-            (Icons.receipt_long_outlined, 'Orders', '/staff/orders'),
-            (Icons.inventory_2_outlined, 'Inventory', '/staff/inventory'),
-            (Icons.badge_outlined, 'Staff', '/admin/staff'),
+            (AppIcons.dashboard, 'Dashboard', '/admin'),
+            (AppIcons.receipt, 'Orders', '/staff/orders'),
+            (AppIcons.inventory, 'Inventory', '/staff/inventory'),
+            (AppIcons.badge, 'Staff', '/admin/staff'),
           ]
         : const [
-            (Icons.receipt_long_outlined, 'Orders', '/staff/orders'),
-            (Icons.add_circle_outline, 'New order', '/staff/new'),
-            (Icons.inventory_2_outlined, 'Inventory', '/staff/inventory'),
+            (AppIcons.receipt, 'Orders', '/staff/orders'),
+            (AppIcons.addCircle, 'New order', '/staff/new'),
+            (AppIcons.inventory, 'Inventory', '/staff/inventory'),
           ];
 
     int selected = 0;

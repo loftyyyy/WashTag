@@ -132,7 +132,7 @@ class _SoftenerPickerScreenState extends State<SoftenerPickerScreen> {
                     title: 'No softener brands yet',
                     message:
                         'An admin can add brands in Settings. You can still use Other brand.',
-                    icon: Icons.inventory_2_outlined,
+                    icon: AppIcons.inventory,
                   )
                 else
                   for (final item in items) ...[
@@ -220,7 +220,7 @@ class _SoftenerPickerScreenState extends State<SoftenerPickerScreen> {
                 AppPrimaryButton(
                   'Add to order',
                   onPressed: () => _add(items),
-                  icon: Icons.check,
+                  icon: AppIcons.check,
                 ),
               ],
             );

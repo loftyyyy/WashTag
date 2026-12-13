@@ -147,14 +147,14 @@ class _ItemBody extends StatelessWidget {
         const SizedBox(height: 16),
         AppPrimaryButton(
           'Restock',
-          icon: Icons.add_circle_outline,
+          icon: AppIcons.addCircle,
           onPressed: () =>
               context.push('/staff/inventory/restock', extra: item.id),
         ),
         const SizedBox(height: 10),
         AppOutlinedButton(
           'Adjust count',
-          icon: Icons.tune,
+          icon: AppIcons.tune,
           onPressed: onAdjust,
         ),
         const SizedBox(height: 20),

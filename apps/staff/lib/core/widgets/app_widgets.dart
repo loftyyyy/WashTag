@@ -344,7 +344,7 @@ class EditPencilButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       onPressed: onPressed,
-      icon: const Icon(Icons.edit_outlined, size: 18),
+      icon: const Icon(AppIcons.edit, size: 18),
       label: Text(label ?? 'Edit'),
       style: TextButton.styleFrom(
         minimumSize: const Size(44, 44),
@@ -383,7 +383,7 @@ class EmptyView extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.icon = Icons.inbox_outlined,
+    this.icon = AppIcons.inbox,
     this.action,
   });
 
@@ -449,7 +449,7 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 40, color: AppColors.danger),
+            const Icon(AppIcons.error, size: 40, color: AppColors.danger),
             const SizedBox(height: 12),
             Text(
               title,
@@ -504,7 +504,7 @@ class QuantityStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _StepButton(
-          icon: Icons.remove,
+          icon: AppIcons.remove,
           enabled: value > min,
           onPressed: () => onChanged((value - step).clamp(min, max)),
         ),
@@ -529,7 +529,7 @@ class QuantityStepper extends StatelessWidget {
           ),
         ),
         _StepButton(
-          icon: Icons.add,
+          icon: AppIcons.add,
           enabled: value < max,
           onPressed: () => onChanged((value + step).clamp(min, max)),
         ),

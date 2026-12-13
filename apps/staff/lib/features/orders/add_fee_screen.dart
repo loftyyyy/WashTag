@@ -139,7 +139,7 @@ class _AddFeeScreenState extends State<AddFeeScreen> {
               title: 'Price is final',
               message:
                   'The total is locked. Fees cannot be edited after finalizing.',
-              icon: Icons.lock_outline,
+              icon: AppIcons.lock,
             );
           }
           _initialize(order, settings);

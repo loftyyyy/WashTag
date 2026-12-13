@@ -23,11 +23,11 @@ class InventoryListScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Inventory audit log',
             onPressed: () => context.push('/admin/inventory-audit'),
-            icon: const Icon(Icons.history),
+            icon: const Icon(AppIcons.history),
           ),
         TextButton.icon(
           onPressed: () => context.push('/staff/inventory/restock'),
-          icon: const Icon(Icons.add, size: 18),
+          icon: const Icon(AppIcons.add, size: 18),
           label: const Text('Restock'),
         ),
         const SizedBox(width: 8),
@@ -49,7 +49,7 @@ class InventoryListScreen extends StatelessWidget {
             return EmptyView(
               title: 'No inventory items',
               message: 'Add stock so orders can deduct supplies.',
-              icon: Icons.inventory_2_outlined,
+              icon: AppIcons.inventory,
               action: AppPrimaryButton(
                 'Restock',
                 onPressed: () => context.push('/staff/inventory/restock'),

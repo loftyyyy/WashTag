@@ -169,7 +169,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               IconButton(
                 tooltip: 'Show QR slip',
                 onPressed: () => context.push('/staff/orders/${order.id}/slip'),
-                icon: const Icon(Icons.qr_code_2),
+                icon: const Icon(AppIcons.qrCode),
               ),
           ],
           child: snapshot.connectionState == ConnectionState.waiting
@@ -179,7 +179,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               : order == null
               ? const EmptyView(
                   title: 'Order not found',
-                  icon: Icons.search_off,
+                  icon: AppIcons.searchOff,
                 )
               : _buildBody(context, order),
         );
@@ -378,13 +378,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         if (!order.priceFinal) ...[
           AppOutlinedButton(
             'Add extra fee',
-            icon: Icons.add,
+            icon: AppIcons.add,
             onPressed: () => context.push('/staff/orders/${order.id}/fee'),
           ),
           const SizedBox(height: 10),
           AppOutlinedButton(
             'Finalize price',
-            icon: Icons.lock_outline,
+            icon: AppIcons.lock,
             onPressed: _busy ? null : () => _finalize(order),
           ),
           const SizedBox(height: 10),
@@ -392,7 +392,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         if (order.priceFinal && order.paymentStatus == PaymentStatus.unpaid)
           AppPrimaryButton(
             'Mark as paid (cash)',
-            icon: Icons.payments_outlined,
+            icon: AppIcons.payments,
             busy: _busy,
             onPressed: () => _markPaid(order),
           ),
@@ -403,7 +403,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         const SizedBox(height: 10),
         AppOutlinedButton(
           'Show QR slip',
-          icon: Icons.qr_code_2,
+          icon: AppIcons.qrCode,
           onPressed: () => context.push('/staff/orders/${order.id}/slip'),
         ),
         const SizedBox(height: 20),
@@ -429,7 +429,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     Row(
                       children: [
                         const Icon(
-                          Icons.circle,
+                          AppIcons.circle,
                           size: 8,
                           color: AppColors.accent,
                         ),

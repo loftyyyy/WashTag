@@ -42,7 +42,7 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
         IconButton(
           tooltip: 'Refresh audit log',
           onPressed: _reload,
-          icon: const Icon(Icons.refresh),
+          icon: const Icon(AppIcons.refresh),
         ),
         const SizedBox(width: 8),
       ],
@@ -136,7 +136,7 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
                         ? 'Restocks, count adjustments and order deductions '
                               'will appear here.'
                         : 'No ${_filter!.label.toLowerCase()} records found.',
-                    icon: Icons.history,
+                    icon: AppIcons.history,
                   );
                 }
                 final entry = visible[index - 1];
@@ -231,7 +231,7 @@ class _AuditCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Icon(
-                Icons.person_outline,
+                AppIcons.person,
                 size: 16,
                 color: AppColors.muted,
               ),

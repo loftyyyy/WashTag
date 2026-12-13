@@ -58,7 +58,7 @@ class StaffListScreen extends StatelessWidget {
       actions: [
         TextButton.icon(
           onPressed: () => context.push('/admin/staff/new'),
-          icon: const Icon(Icons.add, size: 18),
+          icon: const Icon(AppIcons.add, size: 18),
           label: const Text('Add staff'),
         ),
         const SizedBox(width: 8),
@@ -78,7 +78,7 @@ class StaffListScreen extends StatelessWidget {
             return EmptyView(
               title: 'No staff accounts',
               message: 'Add the first staff member by email.',
-              icon: Icons.badge_outlined,
+              icon: AppIcons.badge,
               action: AppPrimaryButton(
                 'Add staff',
                 onPressed: () => context.push('/admin/staff/new'),

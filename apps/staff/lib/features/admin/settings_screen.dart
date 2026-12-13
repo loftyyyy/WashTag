@@ -422,7 +422,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           TextButton.icon(
                             onPressed: _addBrand,
-                            icon: const Icon(Icons.add, size: 18),
+                            icon: const Icon(AppIcons.add, size: 18),
                             label: const Text('Add brand'),
                           ),
                         ],
@@ -473,7 +473,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       tooltip: 'Edit ${brand.name} price',
                                       onPressed: () => _editBrand(brand),
                                       icon: const Icon(
-                                        Icons.edit_outlined,
+                                        AppIcons.edit,
                                         size: 18,
                                       ),
                                     ),
@@ -519,13 +519,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             IconButton(
                               tooltip: 'Edit preset',
                               onPressed: () => _editPreset(settings, preset),
-                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              icon: const Icon(AppIcons.edit, size: 18),
                             ),
                             IconButton(
                               tooltip: 'Delete preset',
                               onPressed: () => _deletePreset(settings, preset),
                               icon: const Icon(
-                                Icons.delete_outline,
+                                AppIcons.delete,
                                 size: 18,
                                 color: AppColors.danger,
                               ),
@@ -536,7 +536,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
                           onPressed: () => _editPreset(settings, null),
-                          icon: const Icon(Icons.add, size: 18),
+                          icon: const Icon(AppIcons.add, size: 18),
                           label: const Text('Add preset'),
                         ),
                       ),
@@ -548,17 +548,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => context.push('/admin/staff'),
                   child: Row(
                     children: [
-                      const Icon(Icons.badge_outlined, size: 20),
+                      const Icon(AppIcons.badge, size: 20),
                       const SizedBox(width: 12),
                       const Expanded(child: Text('Staff accounts')),
-                      const Icon(Icons.chevron_right, color: AppColors.muted),
+                      const Icon(AppIcons.chevronRight, color: AppColors.muted),
                     ],
                   ),
                 ),
                 const SizedBox(height: 24),
                 AppOutlinedButton(
                   'Log out',
-                  icon: Icons.logout,
+                  icon: AppIcons.logout,
                   onPressed: _logout,
                 ),
               ],
@@ -695,7 +695,7 @@ class _EditorSheetBodyState extends State<_EditorSheetBody> {
             IconButton(
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close),
+              icon: const Icon(AppIcons.close),
             ),
           ],
         ),

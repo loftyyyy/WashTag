@@ -70,7 +70,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: _KpiCard(
                           label: 'Orders today',
                           value: '${data.orders}',
-                          icon: Icons.receipt_long_outlined,
+                          icon: AppIcons.receipt,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -78,7 +78,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: _KpiCard(
                           label: 'Low stock',
                           value: '${data.lowStock.length}',
-                          icon: Icons.inventory_2_outlined,
+                          icon: AppIcons.inventory,
                           iconColor: data.lowStock.isEmpty
                               ? AppColors.muted
                               : AppColors.lowStock,
@@ -96,7 +96,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: _KpiCard(
                           label: 'Cash collected',
                           value: formatPeso(data.cashCollected),
-                          icon: Icons.payments_outlined,
+                          icon: AppIcons.payments,
                           background: AppColors.accentSoft,
                           iconColor: AppColors.accentText,
                           valueColor: AppColors.accentText,
@@ -107,7 +107,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: _KpiCard(
                           label: 'Cash due',
                           value: formatPeso(data.cashDue),
-                          icon: Icons.receipt_long_outlined,
+                          icon: AppIcons.receipt,
                           background: AppColors.warningSurface,
                           iconColor: AppColors.warningText,
                         ),
@@ -153,7 +153,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       children: [
                         Text('Inventory'),
                         SizedBox(width: 2),
-                        Icon(Icons.chevron_right, size: 17),
+                        Icon(AppIcons.chevronRight, size: 17),
                       ],
                     ),
                   ),
@@ -179,7 +179,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Expanded(
                       child: _ActionButton(
                         label: 'Daily summary',
-                        icon: Icons.bar_chart_rounded,
+                        icon: AppIcons.barChart,
                         filled: true,
                         onPressed: () => context.push('/staff/summary'),
                       ),
@@ -188,7 +188,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Expanded(
                       child: _ActionButton(
                         label: 'Settings',
-                        icon: Icons.settings_outlined,
+                        icon: AppIcons.settings,
                         onPressed: () => context.push('/admin/settings'),
                       ),
                     ),
@@ -197,7 +197,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 10),
                 _ActionButton(
                   label: 'Inventory audit log',
-                  icon: Icons.history_rounded,
+                  icon: AppIcons.history,
                   onPressed: () => context.push('/admin/inventory-audit'),
                 ),
                 const SizedBox(height: 12),

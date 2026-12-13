@@ -86,12 +86,12 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
         IconButton(
           tooltip: 'Daily summary',
           onPressed: () => context.push('/staff/summary'),
-          icon: const Icon(Icons.bar_chart),
+          icon: const Icon(AppIcons.barChart),
         ),
         if (isAdmin)
           TextButton.icon(
             onPressed: () => context.push('/staff/new'),
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(AppIcons.add, size: 18),
             label: const Text('New order'),
           ),
         const SizedBox(width: 8),
@@ -143,7 +143,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                             onPressed: () => context.push('/staff/scan'),
                             padding: EdgeInsets.zero,
                             icon: const Icon(
-                              Icons.qr_code_scanner,
+                              AppIcons.qrScan,
                               size: 24,
                               color: AppColors.accent,
                             ),
@@ -208,7 +208,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                         message: isAdmin
                             ? 'Tap New order to create the first one.'
                             : 'Create an order from the New order tab.',
-                        icon: Icons.receipt_long_outlined,
+                        icon: AppIcons.receipt,
                       ),
                   ],
                 );

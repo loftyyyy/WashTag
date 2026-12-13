@@ -235,13 +235,13 @@ class _QrSlipScreenState extends State<QrSlipScreen> {
                 const SizedBox(height: 20),
                 AppPrimaryButton(
                   'Print slip',
-                  icon: Icons.print_outlined,
+                  icon: AppIcons.printIcon,
                   onPressed: () => _print(order, settings),
                 ),
                 const SizedBox(height: 12),
                 AppOutlinedButton(
                   _sharing ? 'Sharing…' : 'Share as image',
-                  icon: Icons.share_outlined,
+                  icon: AppIcons.share,
                   onPressed: _sharing ? null : () => _shareImage(order, settings),
                 ),
                 const SizedBox(height: 12),

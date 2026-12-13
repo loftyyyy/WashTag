@@ -101,7 +101,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.lock_outline,
+                            AppIcons.lock,
                             size: 20,
                             color: AppColors.accentText,
                           ),
@@ -124,7 +124,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.info_outline, size: 18),
+                            const Icon(AppIcons.info, size: 18),
                             const SizedBox(width: 8),
                             Expanded(child: Text(auth.errorMessage!)),
                           ],
@@ -163,8 +163,8 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                                 setState(() => _obscure = !_obscure),
                             icon: Icon(
                               _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                                  ? AppIcons.visibility
+                                  : AppIcons.visibilityOff,
                               size: 20,
                             ),
                           ),
@@ -193,7 +193,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                       AppOutlinedButton(
                         'Continue with Google',
                         onPressed: auth.busy ? null : _google,
-                        icon: Icons.g_mobiledata,
+                        icon: AppIcons.gMobileData,
                       ),
                     ] else ...[
                       const SizedBox(height: 12),

@@ -219,7 +219,7 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
                         tooltip: 'Cancel',
                         onPressed: _cancel,
                         icon: const Icon(
-                          Icons.close,
+                          AppIcons.close,
                           color: AppColors.surface,
                         ),
                       ),
@@ -263,7 +263,7 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.info_outline, size: 18),
+                                const Icon(AppIcons.info, size: 18),
                                 const SizedBox(width: 8),
                                 Expanded(child: Text(_message!)),
                               ],
@@ -284,7 +284,7 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
                             onPressed: _processing || _uploading
                                 ? null
                                 : _uploadFromGallery,
-                            icon: const Icon(Icons.image_outlined, size: 20),
+                            icon: const Icon(AppIcons.image, size: 20),
                             label: const Text('Upload QR code from gallery'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.surface,
@@ -344,7 +344,7 @@ class StaffScannerCameraError extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.no_photography_outlined,
+              AppIcons.noPhotography,
               color: AppColors.surface,
               size: 36,
             ),
