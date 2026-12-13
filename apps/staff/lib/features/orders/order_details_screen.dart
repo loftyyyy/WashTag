@@ -159,6 +159,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             : 'Order #${order.orderNumber}';
         return StaffScaffold(
           title: title,
+          titleWidget: order == null
+              ? null
+              : Text(title, style: AppTypography.orderId(context, size: 20)),
           showBack: true,
           showNav: false,
           actions: [

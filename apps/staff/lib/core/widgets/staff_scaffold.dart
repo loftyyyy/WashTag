@@ -10,6 +10,7 @@ class StaffScaffold extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
+    this.titleWidget,
     this.actions,
     this.showNav = true,
     this.showBack = false,
@@ -20,6 +21,7 @@ class StaffScaffold extends StatelessWidget {
   });
 
   final String title;
+  final Widget? titleWidget;
   final Widget child;
   final List<Widget>? actions;
   final bool showNav;
@@ -36,7 +38,7 @@ class StaffScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: appBarColor,
-        title: Text(title),
+        title: titleWidget ?? Text(title),
         automaticallyImplyLeading: showBack,
         bottom: headerDivider
             ? const PreferredSize(

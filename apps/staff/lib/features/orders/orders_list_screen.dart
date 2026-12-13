@@ -245,9 +245,7 @@ class _OrderCard extends StatelessWidget {
             children: [
               Text(
                 '#${order.orderNumber}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTypography.orderId(context),
               ),
               const SizedBox(width: 8),
               Expanded(
