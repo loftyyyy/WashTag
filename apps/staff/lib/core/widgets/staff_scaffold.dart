@@ -15,6 +15,7 @@ class StaffScaffold extends StatelessWidget {
     this.showBack = false,
     this.padded = true,
     this.appBarColor,
+    this.headerDivider = false,
     this.floatingActionButton,
   });
 
@@ -25,6 +26,7 @@ class StaffScaffold extends StatelessWidget {
   final bool showBack;
   final bool padded;
   final Color? appBarColor;
+  final bool headerDivider;
   final Widget? floatingActionButton;
 
   @override
@@ -36,6 +38,12 @@ class StaffScaffold extends StatelessWidget {
         backgroundColor: appBarColor,
         title: Text(title),
         automaticallyImplyLeading: showBack,
+        bottom: headerDivider
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(1),
+                child: Divider(height: 1, color: AppColors.border),
+              )
+            : null,
         actions: [
           if (showNav)
             IconButton(

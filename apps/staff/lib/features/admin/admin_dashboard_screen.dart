@@ -38,6 +38,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return StaffScaffold(
       title: 'Dashboard',
       appBarColor: AppColors.surface,
+      headerDivider: true,
       padded: false,
       child: FutureBuilder<DashboardData>(
         future: _future,
