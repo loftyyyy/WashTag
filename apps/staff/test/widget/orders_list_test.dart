@@ -128,6 +128,25 @@ void main() {
       expect(updated.data()!['status'], 'washing');
     });
 
+    testWidgets('order id and customer name share a baseline', (tester) async {
+      usePhoneSurface(tester);
+      await pumpOrders(tester);
+
+      for (final id in ['#1001', '#1003']) {
+        final rows = tester.widgetList<Row>(
+          find.ancestor(of: find.text(id), matching: find.byType(Row)),
+        );
+        expect(
+          rows.any(
+            (row) =>
+                row.crossAxisAlignment == CrossAxisAlignment.baseline &&
+                row.textBaseline == TextBaseline.alphabetic,
+          ),
+          isTrue,
+        );
+      }
+    });
+
     testWidgets('All, Washing, Ready and Unpaid filters show matching orders', (
       tester,
     ) async {

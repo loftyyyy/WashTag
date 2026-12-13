@@ -238,21 +238,31 @@ class _OrderCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                '#${order.orderNumber}',
-                style: AppTypography.orderId(context),
-              ),
-              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  order.customerName,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '#${order.orderNumber}',
+                      style: AppTypography.orderId(context),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        order.customerName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
               AppPill(
                 order.paymentStatus == PaymentStatus.paid ? 'Paid' : 'Unpaid',
                 tone: order.paymentStatus == PaymentStatus.paid
