@@ -472,10 +472,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     IconButton(
                                       tooltip: 'Edit ${brand.name} price',
                                       onPressed: () => _editBrand(brand),
-                                      icon: const Icon(
-                                        AppIcons.edit,
-                                        size: 18,
-                                      ),
+                                      icon: const Icon(AppIcons.edit, size: 18),
                                     ),
                                   ],
                                 ),
@@ -524,11 +521,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             IconButton(
                               tooltip: 'Delete preset',
                               onPressed: () => _deletePreset(settings, preset),
-                              icon: const Icon(
-                                AppIcons.delete,
-                                size: 18,
-                                color: AppColors.danger,
-                              ),
+                              style: AppButtonStyles.destructiveIcon(),
+                              icon: const Icon(AppIcons.delete, size: 18),
                             ),
                           ],
                         ),

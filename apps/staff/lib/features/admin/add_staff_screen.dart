@@ -38,14 +38,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     });
     try {
       await context.read<StaffService>().addStaff(
-            name: _name.text,
-            email: _email.text,
-            role: _role,
-          );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Staff member added.')),
+        name: _name.text,
+        email: _email.text,
+        role: _role,
       );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Staff member added.')));
       context.pop();
     } on StaffException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -72,15 +71,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
             Text(
               'Add the Google email they will sign in with. They can only '
               'access the app after this record exists.',
-              style:
-                  theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.muted,
+              ),
             ),
             const SizedBox(height: 20),
             if (_error != null) ...[
-              CalloutBox(
-                tone: AppPillTone.warning,
-                child: Text(_error!),
-              ),
+              CalloutBox(tone: AppPillTone.warning, child: Text(_error!)),
               const SizedBox(height: 16),
             ],
             LabeledField(
@@ -89,9 +86,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(hintText: 'Staff name'),
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? 'Enter the name.'
-                    : null,
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty ? 'Enter the name.' : null,
               ),
             ),
             const SizedBox(height: 16),
@@ -103,8 +99,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 decoration: const InputDecoration(hintText: 'name@gmail.com'),
                 validator: (value) {
                   final email = (value ?? '').trim();
-                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                      .hasMatch(email)) {
+                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
                     return 'Enter a valid email.';
                   }
                   return null;
@@ -118,21 +113,16 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 spacing: 8,
                 children: [
                   for (final role in UserRole.values)
-                    ChoiceChip(
-                      label: Text(role == UserRole.admin ? 'Admin' : 'Staff'),
+                    AppChoiceChip(
+                      label: role == UserRole.admin ? 'Admin' : 'Staff',
                       selected: _role == role,
-                      showCheckmark: false,
                       onSelected: (_) => setState(() => _role = role),
                     ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            AppPrimaryButton(
-              'Add staff',
-              busy: _saving,
-              onPressed: _save,
-            ),
+            AppPrimaryButton('Add staff', busy: _saving, onPressed: _save),
           ],
         ),
       ),

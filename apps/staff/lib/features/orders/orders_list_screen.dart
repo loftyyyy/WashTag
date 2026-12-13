@@ -141,12 +141,8 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                           child: IconButton(
                             tooltip: 'Scan customer QR',
                             onPressed: () => context.push('/staff/scan'),
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(
-                              AppIcons.qrScan,
-                              size: 24,
-                              color: AppColors.accent,
-                            ),
+                            style: AppButtonStyles.headerIcon(scan: true),
+                            icon: const Icon(AppIcons.qrScan, size: 24),
                           ),
                         ),
                       ],
@@ -180,24 +176,15 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                       runSpacing: 8,
                       children: [
                         for (final filter in _OrderFilter.values)
-                          ChoiceChip(
-                            label: Text(switch (filter) {
+                          AppChoiceChip(
+                            label: switch (filter) {
                               _OrderFilter.all => 'All',
                               _OrderFilter.washing => 'Washing',
                               _OrderFilter.ready => 'Ready',
                               _OrderFilter.unpaid => 'Unpaid',
-                            }),
+                            },
                             selected: _filter == filter,
                             onSelected: (_) => setState(() => _filter = filter),
-                            showCheckmark: false,
-                            labelStyle: TextStyle(
-                              color: _filter == filter
-                                  ? AppColors.accentText
-                                  : AppColors.muted,
-                              fontWeight: _filter == filter
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
                           ),
                       ],
                     ),

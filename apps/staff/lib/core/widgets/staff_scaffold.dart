@@ -48,14 +48,7 @@ class StaffScaffold extends StatelessWidget {
               tooltip: 'Log out',
               onPressed: () => _confirmLogout(context),
               icon: const Icon(AppIcons.logout, size: 20),
-              style: IconButton.styleFrom(
-                minimumSize: const Size(40, 40),
-                padding: const EdgeInsets.all(8),
-                side: const BorderSide(color: AppColors.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
+              style: AppButtonStyles.headerIcon(),
             ),
           ...?actions,
           const SizedBox(width: 12),

@@ -42,6 +42,7 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
         IconButton(
           tooltip: 'Refresh audit log',
           onPressed: _reload,
+          style: AppButtonStyles.headerIcon(),
           icon: const Icon(AppIcons.refresh),
         ),
         const SizedBox(width: 8),
@@ -106,20 +107,11 @@ class _InventoryAuditScreenState extends State<InventoryAuditScreen> {
                               null,
                               ...StockReason.values,
                             ])
-                              ChoiceChip(
-                                label: Text(reason?.label ?? 'All'),
+                              AppChoiceChip(
+                                label: reason?.label ?? 'All',
                                 selected: _filter == reason,
-                                showCheckmark: false,
                                 onSelected: (_) =>
                                     setState(() => _filter = reason),
-                                labelStyle: TextStyle(
-                                  color: _filter == reason
-                                      ? AppColors.accentText
-                                      : AppColors.muted,
-                                  fontWeight: _filter == reason
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                ),
                               ),
                           ],
                         ),
@@ -230,11 +222,7 @@ class _AuditCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                AppIcons.person,
-                size: 16,
-                color: AppColors.muted,
-              ),
+              const Icon(AppIcons.person, size: 16, color: AppColors.muted),
               const SizedBox(width: 6),
               Expanded(
                 child: Column(

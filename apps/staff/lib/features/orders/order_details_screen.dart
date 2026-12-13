@@ -169,6 +169,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               IconButton(
                 tooltip: 'Show QR slip',
                 onPressed: () => context.push('/staff/orders/${order.id}/slip'),
+                style: AppButtonStyles.headerIcon(),
                 icon: const Icon(AppIcons.qrCode),
               ),
           ],
@@ -333,10 +334,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 runSpacing: 8,
                 children: [
                   for (final status in OrderStatus.values)
-                    ChoiceChip(
-                      label: Text(status.shortLabel),
+                    AppChoiceChip(
+                      label: status.shortLabel,
                       selected: order.status == status,
-                      showCheckmark: false,
                       onSelected: (_) => _setStatus(order, status),
                     ),
                 ],

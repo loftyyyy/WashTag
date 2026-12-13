@@ -254,24 +254,15 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                   runSpacing: 8,
                   children: [
                     for (final period in _SummaryPeriod.values)
-                      ChoiceChip(
-                        label: Text(switch (period) {
+                      AppChoiceChip(
+                        label: switch (period) {
                           _SummaryPeriod.daily => 'Daily',
                           _SummaryPeriod.weekly => 'Weekly',
                           _SummaryPeriod.monthly => 'Monthly',
                           _SummaryPeriod.custom => 'Custom',
-                        }),
+                        },
                         selected: _period == period,
-                        showCheckmark: false,
                         onSelected: (_) => _setPeriod(period),
-                        labelStyle: TextStyle(
-                          color: _period == period
-                              ? AppColors.accentText
-                              : AppColors.muted,
-                          fontWeight: _period == period
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                        ),
                       ),
                   ],
                 ),
@@ -292,10 +283,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                         onPressed: () => _lastDays(90),
                       ),
                       ActionChip(
-                        avatar: const Icon(
-                          AppIcons.calendarToday,
-                          size: 16,
-                        ),
+                        avatar: const Icon(AppIcons.calendarToday, size: 16),
                         label: const Text('This year'),
                         onPressed: _thisYear,
                       ),

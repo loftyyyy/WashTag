@@ -67,15 +67,14 @@ class _RestockScreenState extends State<RestockScreen> {
     setState(() => _saving = true);
     try {
       await context.read<InventoryService>().restock(
-            itemId: item.id,
-            quantity: quantity,
-            note: _note.text.trim(),
-            actor: actor,
-          );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${item.name} restocked.')),
+        itemId: item.id,
+        quantity: quantity,
+        note: _note.text.trim(),
+        actor: actor,
       );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${item.name} restocked.')));
       context.pop();
     } on InventoryException catch (error) {
       _showError(error.message);
@@ -114,22 +113,21 @@ class _RestockScreenState extends State<RestockScreen> {
     setState(() => _saving = true);
     try {
       await context.read<InventoryService>().createItem(
-            item: InventoryItem(
-              id: '',
-              name: name,
-              category: _category,
-              quantity: 0,
-              reorderLevel: reorder,
-              unitPrice: softener ? unitPrice : null,
-              usagePerLoad: usage,
-            ),
-            initialQuantity: initial,
-            actor: actor,
-          );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$name added to inventory.')),
+        item: InventoryItem(
+          id: '',
+          name: name,
+          category: _category,
+          quantity: 0,
+          reorderLevel: reorder,
+          unitPrice: softener ? unitPrice : null,
+          usagePerLoad: usage,
+        ),
+        initialQuantity: initial,
+        actor: actor,
       );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$name added to inventory.')));
       context.pop();
     } on InventoryException catch (error) {
       _showError(error.message);
@@ -165,17 +163,15 @@ class _RestockScreenState extends State<RestockScreen> {
             children: [
               Row(
                 children: [
-                  ChoiceChip(
-                    label: const Text('Existing item'),
+                  AppChoiceChip(
+                    label: 'Existing item',
                     selected: !_newItem,
-                    showCheckmark: false,
                     onSelected: (_) => setState(() => _newItem = false),
                   ),
                   const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('New item'),
+                  AppChoiceChip(
+                    label: 'New item',
                     selected: _newItem,
-                    showCheckmark: false,
                     onSelected: (_) => setState(() => _newItem = true),
                   ),
                 ],
@@ -215,8 +211,9 @@ class _RestockScreenState extends State<RestockScreen> {
                       : 'Unit: ${selected.unit == 'ml' ? 'milliliters' : 'packs'}',
                   child: TextFormField(
                     controller: _quantity,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
@@ -254,8 +251,10 @@ class _RestockScreenState extends State<RestockScreen> {
                           'New stock',
                           selected.isSoftener
                               ? '${selected.quantity.round() + (double.tryParse(_quantity.text) ?? 0).round()} packs'
-                              : formatMl(selected.quantity +
-                                  (double.tryParse(_quantity.text) ?? 0)),
+                              : formatMl(
+                                  selected.quantity +
+                                      (double.tryParse(_quantity.text) ?? 0),
+                                ),
                           bold: true,
                         ),
                       ],
@@ -275,8 +274,9 @@ class _RestockScreenState extends State<RestockScreen> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       'No existing items. Switch to New item.',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: AppColors.muted),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.muted,
+                      ),
                     ),
                   ),
               ] else ...[
@@ -295,10 +295,9 @@ class _RestockScreenState extends State<RestockScreen> {
                     spacing: 8,
                     children: [
                       for (final category in InventoryCategory.values)
-                        ChoiceChip(
-                          label: Text(category.label),
+                        AppChoiceChip(
+                          label: category.label,
                           selected: _category == category,
-                          showCheckmark: false,
                           onSelected: (_) => setState(() {
                             _category = category;
                             _usage.text = category == InventoryCategory.bleach
@@ -312,11 +311,13 @@ class _RestockScreenState extends State<RestockScreen> {
                 const SizedBox(height: 16),
                 LabeledField(
                   label: 'Initial quantity',
-                  hint: 'Stored as ${_category.unit == 'ml' ? 'milliliters' : 'packs'}',
+                  hint:
+                      'Stored as ${_category.unit == 'ml' ? 'milliliters' : 'packs'}',
                   child: TextFormField(
                     controller: _quantity,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
@@ -332,9 +333,7 @@ class _RestockScreenState extends State<RestockScreen> {
                   child: TextFormField(
                     controller: _reorder,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(suffixText: _category.unit),
                   ),
                 ),
@@ -345,9 +344,7 @@ class _RestockScreenState extends State<RestockScreen> {
                     child: TextFormField(
                       controller: _price,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: const InputDecoration(prefixText: '₱ '),
                     ),
                   ),
@@ -358,9 +355,7 @@ class _RestockScreenState extends State<RestockScreen> {
                     child: TextFormField(
                       controller: _usage,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: const InputDecoration(suffixText: 'ml'),
                     ),
                   ),

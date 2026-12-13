@@ -23,6 +23,7 @@ class InventoryListScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Inventory audit log',
             onPressed: () => context.push('/admin/inventory-audit'),
+            style: AppButtonStyles.headerIcon(),
             icon: const Icon(AppIcons.history),
           ),
         TextButton.icon(

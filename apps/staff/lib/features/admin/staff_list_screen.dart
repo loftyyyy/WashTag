@@ -134,13 +134,13 @@ class StaffListScreen extends StatelessWidget {
                               )
                             : TextButton(
                                 onPressed: () => _toggle(context, user),
+                                style: user.active
+                                    ? AppButtonStyles.destructiveText(
+                                        Theme.of(context).textTheme,
+                                      )
+                                    : null,
                                 child: Text(
                                   user.active ? 'Deactivate' : 'Reactivate',
-                                  style: TextStyle(
-                                    color: user.active
-                                        ? AppColors.danger
-                                        : AppColors.accent,
-                                  ),
                                 ),
                               ),
                       ),
