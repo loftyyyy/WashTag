@@ -13,7 +13,9 @@ class StaffScaffold extends StatelessWidget {
     this.actions,
     this.showNav = true,
     this.showBack = false,
+    this.showLogo = false,
     this.padded = true,
+    this.appBarColor,
     this.floatingActionButton,
   });
 
@@ -22,7 +24,9 @@ class StaffScaffold extends StatelessWidget {
   final List<Widget>? actions;
   final bool showNav;
   final bool showBack;
+  final bool showLogo;
   final bool padded;
+  final Color? appBarColor;
   final Widget? floatingActionButton;
 
   @override
@@ -31,14 +35,32 @@ class StaffScaffold extends StatelessWidget {
     final path = GoRouterState.of(context).uri.path;
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        backgroundColor: appBarColor,
+        title: showLogo
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const _AppMark(),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+                ],
+              )
+            : Text(title),
         automaticallyImplyLeading: showBack,
         actions: [
           if (showNav)
             IconButton(
               tooltip: 'Log out',
               onPressed: () => _confirmLogout(context),
-              icon: const Icon(Icons.logout),
+              icon: const Icon(Icons.logout, size: 20),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(40, 40),
+                padding: const EdgeInsets.all(8),
+                side: const BorderSide(color: AppColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
             ),
           ...?actions,
         ],
@@ -77,6 +99,28 @@ Future<void> _confirmLogout(BuildContext context) async {
   if (confirmed != true || !context.mounted) return;
   await context.read<AuthProvider>().signOut();
   if (context.mounted) context.go('/login');
+}
+
+class _AppMark extends StatelessWidget {
+  const _AppMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: AppColors.accentSoft, width: 2),
+      ),
+      child: const Icon(
+        Icons.local_laundry_service_outlined,
+        size: 18,
+        color: AppColors.accent,
+      ),
+    );
+  }
 }
 
 class AppBottomNav extends StatelessWidget {

@@ -18,7 +18,10 @@ void main() {
 
   setUp(() async {
     db = FakeFirebaseFirestore();
-    await db.collection('orders').doc('paid').set(
+    await db
+        .collection('orders')
+        .doc('paid')
+        .set(
           orderData(
             token: List.filled(32, 'a').join(),
             status: 'ready',
@@ -41,16 +44,15 @@ void main() {
         .collection('stockMovements')
         .doc('use')
         .set({
-      'delta': -100.0,
-      'reason': 'order',
-      'at': Timestamp.fromDate(DateTime.now()),
-    });
+          'delta': -100.0,
+          'reason': 'order',
+          'at': Timestamp.fromDate(DateTime.now()),
+        });
     report = ReportService(firestore: db);
   });
 
   group('BB-ADM001 dashboard and daily summary', () {
-    testWidgets('daily summary shows metrics and export entry',
-        (tester) async {
+    testWidgets('daily summary shows metrics and export entry', (tester) async {
       usePhoneSurface(tester);
       final router = GoRouter(
         initialLocation: '/staff/summary',
@@ -82,8 +84,9 @@ void main() {
       expect(find.text('Export'), findsOneWidget);
     });
 
-    testWidgets('admin dashboard shows today metrics and low stock',
-        (tester) async {
+    testWidgets('admin dashboard shows today metrics and low stock', (
+      tester,
+    ) async {
       usePhoneSurface(tester);
       final router = GoRouter(
         initialLocation: '/admin',
@@ -128,6 +131,61 @@ void main() {
       expect(find.text('Low stock'), findsWidgets);
       expect(find.text('Laundry detergent'), findsOneWidget);
       expect(find.text('Daily summary'), findsOneWidget);
+    });
+
+    testWidgets('admin dashboard survives a 320px viewport', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final router = GoRouter(
+        initialLocation: '/admin',
+        routes: [
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/staff/summary',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Summary stub')),
+          ),
+          GoRoute(
+            path: '/admin/settings',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Settings stub')),
+          ),
+          GoRoute(
+            path: '/staff/inventory',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Inventory stub')),
+          ),
+          GoRoute(
+            path: '/admin/inventory-audit',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Audit stub')),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            Provider<ReportService>.value(value: report),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Orders today'), findsOneWidget);
+      expect(find.text('Cash collected'), findsOneWidget);
     });
   });
 }
