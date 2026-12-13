@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+export 'icons.dart';
+
 class AppColors {
   static const background = Color(0xFFF7FAFA);
   static const surface = Color(0xFFFFFFFF);
@@ -16,12 +18,14 @@ class AppColors {
   static const danger = Color(0xFFB3261E);
 }
 
-/// Outfit carries the brand hierarchy; Inter stays on body copy for legibility.
+/// Manrope carries headings and metrics; Hanken Grotesk is the UI body font.
 class AppFonts {
-  static const display = 'Outfit';
-  static const body = 'Inter';
+  static const display = 'Manrope';
+  static const body = 'HankenGrotesk';
   static const metric = 'Manrope';
   static const card = 'HankenGrotesk';
+  static const code = 'SourceCodePro';
+  static const fallback = ['Roboto', 'Arial'];
 }
 
 TextTheme buildAppTextTheme(TextTheme base) {
@@ -33,6 +37,7 @@ TextTheme buildAppTextTheme(TextTheme base) {
     double height = 1.15,
   }) => style?.copyWith(
     fontFamily: AppFonts.display,
+    fontFamilyFallback: AppFonts.fallback,
     fontSize: size,
     fontWeight: weight,
     letterSpacing: spacing,
@@ -48,6 +53,7 @@ TextTheme buildAppTextTheme(TextTheme base) {
     double spacing = 0,
   }) => style?.copyWith(
     fontFamily: AppFonts.body,
+    fontFamilyFallback: AppFonts.fallback,
     fontSize: size,
     fontWeight: weight,
     height: height,
@@ -65,7 +71,7 @@ TextTheme buildAppTextTheme(TextTheme base) {
       spacing: -0.1,
       height: 1.3,
     ),
-    titleSmall: body(base.titleSmall, size: 15, weight: FontWeight.w600),
+    titleSmall: display(base.titleSmall, size: 15, spacing: 0, height: 1.3),
     bodyLarge: body(base.bodyLarge, size: 16, height: 1.5),
     bodyMedium: body(base.bodyMedium, size: 14),
     bodySmall: body(base.bodySmall, size: 12.5, height: 1.4),
@@ -87,6 +93,36 @@ TextTheme buildAppTextTheme(TextTheme base) {
       weight: FontWeight.w600,
       spacing: 0.3,
     ),
+  );
+}
+
+class AppTypography {
+  static TextStyle metric(
+    BuildContext context, {
+    double size = 32,
+    FontWeight weight = FontWeight.w700,
+    Color? color,
+  }) => (Theme.of(context).textTheme.titleLarge ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.metric,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  static TextStyle orderId(
+    BuildContext context, {
+    double size = 16,
+    Color? color,
+  }) => (Theme.of(context).textTheme.titleMedium ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.code,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: FontWeight.w600,
+    color: color,
+    letterSpacing: 0,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 }
 
