@@ -37,7 +37,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final theme = Theme.of(context);
     return StaffScaffold(
       title: 'Dashboard',
-      showLogo: true,
       appBarColor: AppColors.surface,
       padded: false,
       child: FutureBuilder<DashboardData>(
