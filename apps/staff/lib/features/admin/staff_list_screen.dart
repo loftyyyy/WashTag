@@ -138,7 +138,9 @@ class StaffListScreen extends StatelessWidget {
                                     ? AppButtonStyles.destructiveText(
                                         Theme.of(context).textTheme,
                                       )
-                                    : null,
+                                    : AppButtonStyles.text(
+                                        Theme.of(context).textTheme,
+                                      ),
                                 child: Text(
                                   user.active ? 'Deactivate' : 'Reactivate',
                                 ),
