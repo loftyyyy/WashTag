@@ -243,8 +243,6 @@ class _OrderCard extends StatelessWidget {
                 style: AppTypography.orderId(context),
               ),
               const SizedBox(width: 10),
-              const Icon(AppIcons.person, size: 16, color: AppColors.muted),
-              const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   order.customerName,
@@ -266,8 +264,6 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(AppIcons.scale, size: 15, color: AppColors.muted),
-              const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   '${formatWeight(order.weightKg)} kg · ${formatLoads(order.loads)}',
@@ -279,8 +275,6 @@ class _OrderCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(AppIcons.payments, size: 15, color: AppColors.muted),
-              const SizedBox(width: 4),
               Text(
                 '${order.priceFinal ? '' : 'est. '}${formatPeso(order.priceFinal ? order.total : order.estimatedTotal)}',
                 style: theme.textTheme.titleSmall?.copyWith(
