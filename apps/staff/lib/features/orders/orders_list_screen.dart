@@ -90,10 +90,10 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
           icon: const Icon(AppIcons.barChart),
         ),
         if (isAdmin)
-          TextButton.icon(
+          AppHeaderActionButton(
+            label: 'New order',
+            icon: AppIcons.add,
             onPressed: () => context.push('/staff/new'),
-            icon: const Icon(AppIcons.add, size: 18),
-            label: const Text('New order'),
           ),
       ],
       padded: false,

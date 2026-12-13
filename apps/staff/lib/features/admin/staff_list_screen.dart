@@ -56,10 +56,10 @@ class StaffListScreen extends StatelessWidget {
     return StaffScaffold(
       title: 'Staff',
       actions: [
-        TextButton.icon(
+        AppHeaderActionButton(
+          label: 'Add staff',
+          icon: AppIcons.add,
           onPressed: () => context.push('/admin/staff/new'),
-          icon: const Icon(AppIcons.add, size: 18),
-          label: const Text('Add staff'),
         ),
       ],
       padded: false,

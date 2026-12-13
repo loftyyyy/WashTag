@@ -26,10 +26,10 @@ class InventoryListScreen extends StatelessWidget {
             style: AppButtonStyles.headerIcon(),
             icon: const Icon(AppIcons.history),
           ),
-        TextButton.icon(
+        AppHeaderActionButton(
+          label: 'Restock',
+          icon: AppIcons.add,
           onPressed: () => context.push('/staff/inventory/restock'),
-          icon: const Icon(AppIcons.add, size: 18),
-          label: const Text('Restock'),
         ),
       ],
       padded: false,

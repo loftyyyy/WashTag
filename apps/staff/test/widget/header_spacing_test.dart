@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:washtag/app/theme.dart';
 import 'package:washtag/core/services/auth_provider.dart';
+import 'package:washtag/core/widgets/app_widgets.dart';
 import 'package:washtag/core/widgets/staff_scaffold.dart';
 
 import '../helpers/fixtures.dart';
@@ -31,10 +32,10 @@ void main() {
                 onPressed: () {},
                 icon: const Icon(AppIcons.barChart),
               ),
-              TextButton.icon(
+              AppHeaderActionButton(
+                label: 'New order',
+                icon: AppIcons.add,
                 onPressed: () {},
-                icon: const Icon(AppIcons.add, size: 18),
-                label: const Text('New order'),
               ),
             ],
             child: const SizedBox.shrink(),
