@@ -17,10 +17,12 @@ This app contains no customer screens or routes.
 
 ## Design
 
-- Brand typography is bundled with the app: **Outfit** for headings and metric
-  figures, **Inter** for body text and labels. No runtime font downloads.
+- Brand typography is bundled with the app: **Manrope** for headings and KPI
+  metrics, **Hanken Grotesk** for UI text, **Source Code Pro** for order IDs.
+  No runtime font downloads.
 - `lib/app/theme.dart` owns the shared palette, type hierarchy, cards, inputs,
   buttons, and status-pill styling. Metrics use tabular figures for alignment.
+- `lib/app/icons.dart` centralizes **Material Symbols Outlined** icon tokens.
 
 ## Project layout
 
