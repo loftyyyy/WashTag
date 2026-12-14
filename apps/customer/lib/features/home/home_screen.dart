@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme.dart';
@@ -136,7 +137,7 @@ class HomeScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(18),
                           ),
                           child: const Icon(
-                            Icons.qr_code_2,
+                            Symbols.qr_code_2,
                             size: 64,
                             color: AppColors.accent,
                           ),
