@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
+import 'package:washtag_customer/app/theme.dart';
 import 'package:washtag_customer/core/models/tracking_order.dart';
 import 'package:washtag_customer/core/services/tracking_service.dart';
 import 'package:washtag_customer/features/tracking/tracking_screen.dart';
@@ -70,4 +71,41 @@ void main() {
     expect(find.text('Order not found'), findsWidgets);
     verifyNever(() => invalid.watch(any()));
   });
+
+  for (final size in [const Size(390, 844), const Size(1280, 900)]) {
+    testWidgets(
+      'renders tracking at ${size.width.toInt()}px without overflow',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildAppTheme(),
+            home: MultiProvider(
+              providers: [Provider<TrackingService>.value(value: service)],
+              child: const TrackingScreen(token: testToken),
+            ),
+          ),
+        );
+        await tester.pump();
+        controller.add(trackingOrder(status: 'ready'));
+        await tester.pump();
+
+        expect(find.text('Hi, Maria!'), findsOneWidget);
+        expect(find.text('Order #1001'), findsOneWidget);
+        expect(find.text('Current stage'), findsOneWidget);
+        final orderIdText = tester.widget<Text>(find.text('Order #1001'));
+        expect(orderIdText.style?.fontFamily, AppFonts.code);
+        final greeting = tester.widget<Text>(find.text('Hi, Maria!'));
+        expect(greeting.style?.fontFamily, AppFonts.metric);
+        await tester.scrollUntilVisible(find.text('Call shop'), 300);
+        expect(find.text('Call shop'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }
