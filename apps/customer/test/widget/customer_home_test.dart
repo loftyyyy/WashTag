@@ -2,10 +2,10 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:washtag_customer/app/theme.dart';
 import 'package:washtag_customer/core/services/settings_service.dart';
+import 'package:washtag_customer/core/widgets/qr_code_icon.dart';
 import 'package:washtag_customer/features/home/home_screen.dart';
 import 'package:washtag_customer/features/tracking/not_found_screen.dart';
 
@@ -48,12 +48,9 @@ void main() {
     expect(find.text('WashTag Laundry'), findsOneWidget);
     expect(find.text('Scan QR code'), findsOneWidget);
     expect(find.text('Upload QR code from gallery'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is Icon && widget.icon == Symbols.qr_code_2,
-      ),
-      findsOneWidget,
-    );
+    final qrIcon = tester.widget<QrCodeIcon>(find.byType(QrCodeIcon));
+    expect(qrIcon.size, 64);
+    expect(qrIcon.color, AppColors.accent);
     expect(find.textContaining('staff', findRichText: true), findsNothing);
     expect(find.textContaining('login', findRichText: true), findsNothing);
 

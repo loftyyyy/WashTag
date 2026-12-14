@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme.dart';
 import '../../core/services/settings_service.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/qr_code_icon.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -136,8 +136,7 @@ class HomeScreen extends StatelessWidget {
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(18),
                           ),
-                          child: const Icon(
-                            Symbols.qr_code_2,
+                          child: const QrCodeIcon(
                             size: 64,
                             color: AppColors.accent,
                           ),
