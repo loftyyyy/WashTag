@@ -26,9 +26,9 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   const Align(
                     alignment: Alignment.centerLeft,
-                    child: AppLogo(height: 30),
+                    child: AppLogo(height: 42),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 34),
                   Text(
                     'LAUNDRY, SIMPLIFIED',
                     style: theme.textTheme.labelSmall?.copyWith(
