@@ -16,12 +16,70 @@ class AppColors {
   static const danger = Color(0xFFB3261E);
   static const primaryAction = Color(0xFF005C55);
   static const primaryActionHover = Color(0xFF0F766E);
+  static const trackingTopBar = Color(0xFFF7FAF8);
+  static const secondaryHover = Color(0xFFE6F4F1);
+  static const secondaryBorder = Color(0xFFBDC9C6);
+  static const successSurface = Color(0xFFE6F4EC);
+  static const successText = Color(0xFF1E6B43);
+  static const successDot = Color(0xFF1E8B5A);
 }
 
 /// Outfit carries the brand hierarchy; Inter stays on body copy for legibility.
 class AppFonts {
   static const display = 'Outfit';
   static const body = 'Inter';
+  static const metric = 'Manrope';
+  static const card = 'HankenGrotesk';
+  static const code = 'SourceCodePro';
+  static const fallback = ['Roboto', 'Arial'];
+}
+
+class AppTypography {
+  static TextStyle metric(
+    BuildContext context, {
+    double size = 28,
+    FontWeight weight = FontWeight.w700,
+    Color? color,
+  }) => (Theme.of(context).textTheme.headlineMedium ?? const TextStyle())
+      .copyWith(
+        fontFamily: AppFonts.metric,
+        fontFamilyFallback: AppFonts.fallback,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: 1.1,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  static TextStyle orderId(
+    BuildContext context, {
+    double size = 14,
+    Color? color,
+  }) => (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.code,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: FontWeight.w600,
+    color: color,
+    height: 1.2,
+    letterSpacing: 0,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  static TextStyle ui(
+    BuildContext context, {
+    double size = 14,
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double height = 1.4,
+  }) => (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.card,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+  );
 }
 
 TextTheme buildAppTextTheme(TextTheme base) {
