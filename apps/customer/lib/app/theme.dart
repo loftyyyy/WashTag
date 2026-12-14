@@ -14,6 +14,8 @@ class AppColors {
   static const warningText = Color(0xFF8A4A06);
   static const lowStock = Color(0xFFB45309);
   static const danger = Color(0xFFB3261E);
+  static const primaryAction = Color(0xFF005C55);
+  static const primaryActionHover = Color(0xFF0F766E);
 }
 
 /// Outfit carries the brand hierarchy; Inter stays on body copy for legibility.
@@ -160,14 +162,30 @@ ThemeData buildAppTheme() {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: AppColors.accent,
-        foregroundColor: Colors.white,
-        minimumSize: const Size(0, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return AppColors.primaryAction.withValues(alpha: 0.38);
+          }
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed) ||
+              states.contains(WidgetState.focused)) {
+            return AppColors.primaryActionHover;
+          }
+          return AppColors.primaryAction;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? Colors.white.withValues(alpha: 0.7)
+              : Colors.white,
+        ),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        textStyle: WidgetStatePropertyAll(
+          textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     ),
