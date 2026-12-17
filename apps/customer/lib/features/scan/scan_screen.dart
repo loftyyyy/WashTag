@@ -41,18 +41,17 @@ class _ScanScreenState extends State<ScanScreen> {
 
   void _handleRaw(String raw) {
     if (_handled) return;
-    final token = extractTrackingToken(raw);
-    if (token == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('That is not a WashTag QR code.')),
-      );
-      return;
-    }
     _handled = true;
+    final token = extractTrackingToken(raw);
     if (widget.scannerBuilder == null) {
       _controller.stop().catchError((_) {});
     }
-    if (mounted) context.pushReplacement('/track/$token');
+    if (!mounted) return;
+    if (token == null) {
+      context.pushReplacement('/not-found');
+      return;
+    }
+    context.pushReplacement('/track/$token');
   }
 
   Widget _scannerPreview() {
