@@ -23,7 +23,7 @@ class TrackingScreen extends StatelessWidget {
     }
     final trackingService = context.read<TrackingService>();
     return Scaffold(
-      backgroundColor: AppColors.trackingTopBar,
+      backgroundColor: AppColors.background,
       appBar: _buildAppBar(context),
       body: StreamBuilder<TrackingOrder?>(
         stream: trackingService.watch(token),
@@ -44,7 +44,7 @@ class TrackingScreen extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.trackingTopBar.withValues(alpha: 0.95),
+      backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -68,12 +68,19 @@ class TrackingScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.arrow_back, size: 20),
             style: ButtonStyle(
-              foregroundColor: const WidgetStatePropertyAll(AppColors.ink),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.pressed) ||
+                    states.contains(WidgetState.focused)) {
+                  return AppColors.primaryAction;
+                }
+                return AppColors.headerIcon;
+              }),
               backgroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.hovered) ||
                     states.contains(WidgetState.pressed) ||
                     states.contains(WidgetState.focused)) {
-                  return AppColors.secondaryHover;
+                  return AppColors.headerIconHover;
                 }
                 return Colors.transparent;
               }),
@@ -83,13 +90,10 @@ class TrackingScreen extends StatelessWidget {
           ),
         ),
       ),
-      title: Text(
-        'Order tracking',
-        style: AppTypography.metric(context, size: 20, color: AppColors.ink),
-      ),
+      title: const Text('Order tracking'),
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, color: Color(0x80BDC9C6)),
+        child: Divider(height: 1, color: AppColors.border),
       ),
     );
   }
@@ -121,7 +125,7 @@ class _TrackingBody extends StatelessWidget {
               children: [
                 _OrderIdPill(orderNumber: tracking.orderNumber),
                 const Spacer(),
-                const _LivePill(),
+                const AppPill('Live', tone: AppPillTone.success, showDot: true),
               ],
             ),
             const SizedBox(height: 18),
@@ -143,7 +147,7 @@ class _TrackingBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            _TrackingCard(
+            AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -163,7 +167,7 @@ class _TrackingBody extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Divider(height: 24, color: Color(0x80BDC9C6)),
+                  const Divider(height: 24),
                   _MetaRow('Services', tracking.summary),
                   if (tracking.maskedPhone.isNotEmpty)
                     _MetaRow('Contact', tracking.maskedPhone),
@@ -176,7 +180,7 @@ class _TrackingBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            _TrackingCard(
+            AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -199,7 +203,7 @@ class _TrackingBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            _TrackingCard(
+            AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -211,12 +215,17 @@ class _TrackingBody extends StatelessWidget {
                           tracking.totalLabel,
                           style: AppTypography.ui(
                             context,
-                            size: 13.5,
+                            size: 14,
                             color: AppColors.muted,
                           ),
                         ),
                       ),
-                      _PriceStatusPill(finalPrice: tracking.priceFinal),
+                      AppPill(
+                        tracking.priceFinal ? 'Final price' : 'Not final yet',
+                        tone: tracking.priceFinal
+                            ? AppPillTone.success
+                            : AppPillTone.warning,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -266,33 +275,6 @@ class _TrackingBody extends StatelessWidget {
   }
 }
 
-class _TrackingCard extends StatelessWidget {
-  const _TrackingCard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x99BDC9C6)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D0F2A2E),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
-
 class _OrderIdPill extends StatelessWidget {
   const _OrderIdPill({required this.orderNumber});
 
@@ -301,60 +283,15 @@ class _OrderIdPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.secondaryBorder),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x120F2A2E),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
       ),
       child: Text(
         'Order #$orderNumber',
         style: AppTypography.orderId(context, size: 14),
-      ),
-    );
-  }
-}
-
-class _LivePill extends StatelessWidget {
-  const _LivePill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.successSurface,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: AppColors.successDot,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            'Live',
-            style: AppTypography.ui(
-              context,
-              size: 12.5,
-              weight: FontWeight.w600,
-              color: AppColors.successText,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -393,6 +330,7 @@ class _MetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -401,9 +339,7 @@ class _MetaRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: AppTypography.ui(
-                context,
-                size: 13.5,
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.muted,
               ),
             ),
@@ -413,11 +349,10 @@ class _MetaRow extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: AppTypography.ui(
-                context,
-                size: 13.5,
-                weight: FontWeight.w500,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
                 color: AppColors.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -463,7 +398,7 @@ class _ProgressStep extends StatelessWidget {
                   border: Border.all(
                     color: complete || current
                         ? AppColors.primaryAction
-                        : AppColors.muted.withValues(alpha: 0.45),
+                        : AppColors.secondaryBorder,
                     width: 2,
                   ),
                 ),
@@ -501,7 +436,7 @@ class _ProgressStep extends StatelessWidget {
                       context,
                       size: 15,
                       weight: current
-                          ? FontWeight.w700
+                          ? FontWeight.w600
                           : complete
                           ? FontWeight.w500
                           : FontWeight.w400,
@@ -525,32 +460,6 @@ class _ProgressStep extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PriceStatusPill extends StatelessWidget {
-  const _PriceStatusPill({required this.finalPrice});
-
-  final bool finalPrice;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: finalPrice ? AppColors.successSurface : AppColors.warningSurface,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        finalPrice ? 'Final price' : 'Not final yet',
-        style: AppTypography.ui(
-          context,
-          size: 12,
-          weight: FontWeight.w600,
-          color: finalPrice ? AppColors.successText : AppColors.warningText,
-        ),
       ),
     );
   }
@@ -598,7 +507,7 @@ class _CallShopButtonState extends State<_CallShopButton> {
     final enabled = widget.onPressed != null;
     final foreground = enabled
         ? AppColors.primaryAction
-        : AppColors.muted.withValues(alpha: 0.55);
+        : AppColors.muted.withValues(alpha: 0.38);
     return MouseRegion(
       onEnter: (_) {
         if (enabled) setState(() => _hovered = true);
@@ -622,7 +531,7 @@ class _CallShopButtonState extends State<_CallShopButton> {
             border: Border.all(
               color: enabled
                   ? AppColors.secondaryBorder
-                  : AppColors.secondaryBorder.withValues(alpha: 0.5),
+                  : AppColors.secondaryBorder.withValues(alpha: 0.38),
             ),
           ),
           child: Material(

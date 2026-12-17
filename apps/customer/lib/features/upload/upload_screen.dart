@@ -86,101 +86,129 @@ class _UploadScreenState extends State<UploadScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Upload QR code')),
+      appBar: AppBar(
+        title: const Text('Upload QR code'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: AppColors.border),
+        ),
+      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Choose a photo of your claim slip.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.muted,
-                ),
-              ),
-              const SizedBox(height: 16),
-              if (_image != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.file(_image!, height: 280, fit: BoxFit.cover),
-                )
-              else
-                Container(
-                  height: 280,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Choose a photo of your claim slip.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.muted,
+                    ),
                   ),
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.image_outlined,
-                        size: 42,
-                        color: AppColors.muted,
+                  const SizedBox(height: 16),
+                  if (_image != null)
+                    Container(
+                      height: 280,
+                      width: double.infinity,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
                       ),
-                      SizedBox(height: 8),
-                      Text('No image chosen yet'),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 16),
-              if (_reading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: LinearProgressIndicator(minHeight: 3),
-                ),
-              if (_token != null)
-                Row(
-                  children: [
-                    const AppPill('QR code found', tone: AppPillTone.success),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Order ready to view',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.muted,
+                      child: Image.file(_image!, fit: BoxFit.cover),
+                    )
+                  else
+                    Container(
+                      height: 280,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.image_outlined,
+                            size: 40,
+                            color: AppColors.muted,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'No image chosen yet',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  if (_reading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: LinearProgressIndicator(minHeight: 3),
+                    ),
+                  if (_token != null)
+                    Row(
+                      children: [
+                        const AppPill(
+                          'QR code found',
+                          tone: AppPillTone.success,
+                          showDot: true,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Order ready to view',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 8),
+                    CalloutBox(
+                      tone: AppPillTone.warning,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(_error!)),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                CalloutBox(
-                  tone: AppPillTone.warning,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.info_outline, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(_error!)),
-                    ],
+                  const SizedBox(height: 20),
+                  AppOutlinedButton(
+                    _image == null ? 'Choose an image' : 'Choose another image',
+                    onPressed: _pick,
+                    icon: Icons.photo_library_outlined,
                   ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              AppOutlinedButton(
-                _image == null ? 'Choose an image' : 'Choose another image',
-                onPressed: _pick,
-                icon: Icons.photo_library_outlined,
+                  if (_token != null) ...[
+                    const SizedBox(height: 12),
+                    AppPrimaryButton(
+                      'View my order',
+                      onPressed: () =>
+                          context.pushReplacement('/track/$_token'),
+                      icon: Icons.arrow_forward,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => context.go('/'),
+                      child: const Text('Back to home'),
+                    ),
+                  ),
+                ],
               ),
-              if (_token != null) ...[
-                const SizedBox(height: 12),
-                AppPrimaryButton(
-                  'View my order',
-                  onPressed: () => context.pushReplacement('/track/$_token'),
-                  icon: Icons.arrow_forward,
-                ),
-              ],
-              const SizedBox(height: 12),
-              Center(
-                child: TextButton(
-                  onPressed: () => context.go('/'),
-                  child: const Text('Back to home'),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

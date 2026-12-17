@@ -16,12 +16,10 @@ class AppColors {
   static const danger = Color(0xFFB3261E);
   static const primaryAction = Color(0xFF005C55);
   static const primaryActionHover = Color(0xFF0F766E);
-  static const trackingTopBar = Color(0xFFF7FAF8);
   static const secondaryHover = Color(0xFFE6F4F1);
   static const secondaryBorder = Color(0xFFBDC9C6);
   static const successSurface = Color(0xFFE6F4EC);
   static const successText = Color(0xFF1E6B43);
-  static const successDot = Color(0xFF1E8B5A);
 
   // Interactive control tokens.
   static const destructive = Color(0xFFBA1A1A);
