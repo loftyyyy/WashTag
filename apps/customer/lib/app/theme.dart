@@ -22,75 +22,34 @@ class AppColors {
   static const successSurface = Color(0xFFE6F4EC);
   static const successText = Color(0xFF1E6B43);
   static const successDot = Color(0xFF1E8B5A);
+
+  // Interactive control tokens.
+  static const destructive = Color(0xFFBA1A1A);
+  static const destructiveHover = Color(0xFFFFDAD6);
+  static const headerIcon = Color(0xFF3E4947);
+  static const headerIconHover = Color(0xFFF1F4F3);
 }
 
-/// Outfit carries the brand hierarchy; Inter stays on body copy for legibility.
+/// Manrope carries headings and metrics; Hanken Grotesk is the UI body font.
 class AppFonts {
-  static const display = 'Outfit';
-  static const body = 'Inter';
+  static const display = 'Manrope';
+  static const body = 'HankenGrotesk';
   static const metric = 'Manrope';
   static const card = 'HankenGrotesk';
   static const code = 'SourceCodePro';
   static const fallback = ['Roboto', 'Arial'];
 }
 
-class AppTypography {
-  static TextStyle metric(
-    BuildContext context, {
-    double size = 28,
-    FontWeight weight = FontWeight.w700,
-    Color? color,
-  }) => (Theme.of(context).textTheme.headlineMedium ?? const TextStyle())
-      .copyWith(
-        fontFamily: AppFonts.metric,
-        fontFamilyFallback: AppFonts.fallback,
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        height: 1.1,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
-
-  static TextStyle orderId(
-    BuildContext context, {
-    double size = 14,
-    Color? color,
-  }) => (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
-    fontFamily: AppFonts.code,
-    fontFamilyFallback: AppFonts.fallback,
-    fontSize: size,
-    fontWeight: FontWeight.w600,
-    color: color,
-    height: 1.2,
-    letterSpacing: 0,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  static TextStyle ui(
-    BuildContext context, {
-    double size = 14,
-    FontWeight weight = FontWeight.w400,
-    Color? color,
-    double height = 1.4,
-  }) => (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
-    fontFamily: AppFonts.card,
-    fontFamilyFallback: AppFonts.fallback,
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: height,
-  );
-}
-
 TextTheme buildAppTextTheme(TextTheme base) {
   TextStyle? display(
     TextStyle? style, {
     required double size,
-    FontWeight weight = FontWeight.w600,
+    FontWeight weight = FontWeight.w700,
     double spacing = -0.5,
     double height = 1.15,
   }) => style?.copyWith(
     fontFamily: AppFonts.display,
+    fontFamilyFallback: AppFonts.fallback,
     fontSize: size,
     fontWeight: weight,
     letterSpacing: spacing,
@@ -106,6 +65,7 @@ TextTheme buildAppTextTheme(TextTheme base) {
     double spacing = 0,
   }) => style?.copyWith(
     fontFamily: AppFonts.body,
+    fontFamilyFallback: AppFonts.fallback,
     fontSize: size,
     fontWeight: weight,
     height: height,
@@ -123,7 +83,7 @@ TextTheme buildAppTextTheme(TextTheme base) {
       spacing: -0.1,
       height: 1.3,
     ),
-    titleSmall: body(base.titleSmall, size: 15, weight: FontWeight.w600),
+    titleSmall: display(base.titleSmall, size: 15, spacing: 0, height: 1.3),
     bodyLarge: body(base.bodyLarge, size: 16, height: 1.5),
     bodyMedium: body(base.bodyMedium, size: 14),
     bodySmall: body(base.bodySmall, size: 12.5, height: 1.4),
@@ -144,6 +104,166 @@ TextTheme buildAppTextTheme(TextTheme base) {
       size: 11,
       weight: FontWeight.w600,
       spacing: 0.3,
+    ),
+  );
+}
+
+class AppTypography {
+  static TextStyle metric(
+    BuildContext context, {
+    double size = 32,
+    FontWeight weight = FontWeight.w700,
+    Color? color,
+  }) => (Theme.of(context).textTheme.titleLarge ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.metric,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  static TextStyle orderId(
+    BuildContext context, {
+    double size = 16,
+    Color? color,
+  }) => (Theme.of(context).textTheme.titleMedium ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.code,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: FontWeight.w600,
+    color: color,
+    letterSpacing: 0,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  static TextStyle ui(
+    BuildContext context, {
+    double size = 14,
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double height = 1.4,
+  }) => (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
+    fontFamily: AppFonts.card,
+    fontFamilyFallback: AppFonts.fallback,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+  );
+}
+
+class AppButtonStyles {
+  static ButtonStyle filled(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return AppColors.primaryAction.withValues(alpha: 0.38);
+      }
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.primaryActionHover;
+      }
+      return AppColors.primaryAction;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? Colors.white.withValues(alpha: 0.7)
+          : Colors.white,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle outlined(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return AppColors.surface;
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.secondaryHover;
+      }
+      return AppColors.surface;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? AppColors.muted.withValues(alpha: 0.38)
+          : AppColors.primaryAction,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    side: WidgetStateProperty.resolveWith(
+      (states) => BorderSide(
+        color: states.contains(WidgetState.disabled)
+            ? AppColors.secondaryBorder.withValues(alpha: 0.38)
+            : AppColors.secondaryBorder,
+      ),
+    ),
+    minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle text(TextTheme textTheme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return Colors.transparent;
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return AppColors.secondaryHover;
+      }
+      return Colors.transparent;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? AppColors.muted.withValues(alpha: 0.38)
+          : AppColors.primaryAction,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+    textStyle: WidgetStatePropertyAll(
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  static ButtonStyle headerIcon({bool scan = false}) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return AppColors.surface;
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed) ||
+          states.contains(WidgetState.focused)) {
+        return scan ? AppColors.secondaryHover : AppColors.headerIconHover;
+      }
+      return AppColors.surface;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed) ||
+              states.contains(WidgetState.focused)
+          ? AppColors.primaryAction
+          : AppColors.headerIcon,
+    ),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    side: const WidgetStatePropertyAll(
+      BorderSide(color: AppColors.secondaryBorder),
+    ),
+    minimumSize: const WidgetStatePropertyAll(Size(40, 40)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
   );
 }
@@ -179,7 +299,7 @@ ThemeData buildAppTheme() {
       centerTitle: false,
       iconTheme: const IconThemeData(color: AppColors.ink),
       titleTextStyle: textTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: AppColors.ink,
       ),
     ),
@@ -220,54 +340,13 @@ ThemeData buildAppTheme() {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return AppColors.primaryAction.withValues(alpha: 0.38);
-          }
-          if (states.contains(WidgetState.hovered) ||
-              states.contains(WidgetState.pressed) ||
-              states.contains(WidgetState.focused)) {
-            return AppColors.primaryActionHover;
-          }
-          return AppColors.primaryAction;
-        }),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? Colors.white.withValues(alpha: 0.7)
-              : Colors.white,
-        ),
-        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-        minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        textStyle: WidgetStatePropertyAll(
-          textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
-      ),
+      style: AppButtonStyles.filled(textTheme),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.accent,
-        minimumSize: const Size(0, 52),
-        side: const BorderSide(color: AppColors.accent),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppColors.accent,
-        ),
-      ),
+      style: AppButtonStyles.outlined(textTheme),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.accent,
-        minimumSize: const Size(44, 44),
-        textStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppColors.accent,
-        ),
-      ),
+      style: AppButtonStyles.text(textTheme),
     ),
     dividerTheme: const DividerThemeData(
       color: AppColors.border,
@@ -296,9 +375,9 @@ ThemeData buildAppTheme() {
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: AppColors.surface,
-      selectedColor: AppColors.accentSoft,
-      side: const BorderSide(color: AppColors.border),
-      labelStyle: textTheme.bodyMedium,
+      selectedColor: AppColors.secondaryHover,
+      side: const BorderSide(color: AppColors.secondaryBorder),
+      labelStyle: textTheme.bodyMedium?.copyWith(color: AppColors.headerIcon),
       shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     ),

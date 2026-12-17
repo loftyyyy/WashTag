@@ -49,7 +49,7 @@ class AppPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final (background, foreground) = switch (tone) {
       AppPillTone.accent => (AppColors.accentSoft, AppColors.accentText),
-      AppPillTone.success => (const Color(0xFFE6F4EC), const Color(0xFF1E6B43)),
+      AppPillTone.success => (AppColors.successSurface, AppColors.successText),
       AppPillTone.warning => (AppColors.warningSurface, AppColors.warningText),
       AppPillTone.muted => (const Color(0xFFEEF2F3), AppColors.muted),
       AppPillTone.neutral => (AppColors.surface, AppColors.muted),
@@ -183,7 +183,7 @@ class SectionTitle extends StatelessWidget {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w600),
+          ?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }

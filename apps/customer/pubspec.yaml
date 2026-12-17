@@ -33,24 +33,10 @@ flutter:
     - assets/logo/Logo@1x.png
     - assets/logo/LogoWithTagLine@2x.png
   fonts:
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
-          weight: 600
-    - family: Outfit
-      fonts:
-        - asset: assets/fonts/Outfit-Regular.ttf
-        - asset: assets/fonts/Outfit-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Outfit-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Outfit-Bold.ttf
-          weight: 700
     - family: Manrope
       fonts:
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
         - asset: assets/fonts/Manrope-Bold.ttf
           weight: 700
     - family: HankenGrotesk
