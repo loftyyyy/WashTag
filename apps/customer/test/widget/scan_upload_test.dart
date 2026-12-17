@@ -13,6 +13,32 @@ import '../helpers/fixtures.dart';
 File _qrImage() => File('assets/logo/Logo@1x.png');
 
 void main() {
+  testWidgets('scan gallery button stays visible over camera preview', (
+    tester,
+  ) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ScanScreen(
+          scannerBuilder: (context, onDetect) => const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = tester.widget<OutlinedButton>(
+      find.ancestor(
+        of: find.text('Upload from gallery'),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(
+      button.style?.backgroundColor?.resolve(const {}),
+      Colors.black.withValues(alpha: 0.45),
+    );
+    expect(button.style?.foregroundColor?.resolve(const {}), Colors.white);
+  });
+
   testWidgets('valid scan opens tracking without auth', (tester) async {
     usePhoneSurface(tester);
     final router = GoRouter(

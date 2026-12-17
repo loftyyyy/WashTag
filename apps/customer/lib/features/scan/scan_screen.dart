@@ -129,7 +129,11 @@ class _ScanScreenState extends State<ScanScreen> {
                           label: const Text('Upload from gallery'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white54),
+                            backgroundColor: Colors.black.withValues(
+                              alpha: 0.45,
+                            ),
+                            overlayColor: Colors.white.withValues(alpha: 0.12),
+                            side: const BorderSide(color: Colors.white70),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
