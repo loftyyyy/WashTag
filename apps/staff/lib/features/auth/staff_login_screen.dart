@@ -81,7 +81,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 24),
-                    const AppLogo(height: 34),
+                    const AppLogo(height: 72),
                     const SizedBox(height: 36),
                     Text('Staff login', style: theme.textTheme.headlineMedium),
                     const SizedBox(height: 6),
