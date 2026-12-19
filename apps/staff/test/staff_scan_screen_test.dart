@@ -230,4 +230,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.calls, 1);
   });
+
+  testWidgets('gallery button paints a dark backdrop under its white label',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        service: OrderService(firestore: FakeFirebaseFirestore()),
+        builder: (context, onDetect, onRetry) =>
+            _ScannerButtons(onDetect: onDetect, onRetry: onRetry),
+      ),
+    );
+
+    final button = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Upload QR code from gallery'),
+    );
+    final background =
+        button.style?.backgroundColor?.resolve(const <WidgetState>{});
+    expect(background, isNotNull);
+    expect(background!.computeLuminance(),
+        lessThan(AppColors.surface.computeLuminance()));
+  });
 }

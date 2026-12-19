@@ -288,6 +288,12 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
                             label: const Text('Upload QR code from gallery'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.surface,
+                              backgroundColor: Colors.black.withValues(
+                                alpha: 0.45,
+                              ),
+                              overlayColor: AppColors.surface.withValues(
+                                alpha: 0.12,
+                              ),
                               side: const BorderSide(
                                 color: AppColors.surface,
                               ),
