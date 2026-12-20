@@ -2,7 +2,7 @@
 
 Customer-only Flutter app for WashTag laundry shops. Customers scan or upload
 the QR code on a claim slip and follow the order live. There is no account or
-login.
+login. Invalid or unknown codes open an Order not found screen.
 
 ## Stack
 
@@ -10,7 +10,8 @@ login.
 - Firebase Cloud Firestore only
 - `provider`, `go_router`
 - `mobile_scanner`, `image_picker`, `url_launcher`, `intl`
-- Bundled Outfit and Inter fonts; shared WashTag styling
+- Bundled Manrope, Hanken Grotesk, and Source Code Pro fonts; same WashTag
+  tokens as the staff app
 
 ## Project layout
 

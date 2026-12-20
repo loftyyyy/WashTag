@@ -10,16 +10,24 @@ firebase/      Firestore rules, indexes, rules tests, seed script
 firebase.json
 ```
 
+Customers scan the QR slip printed by staff. The customer app reads a single
+public `tracking/{token}` document and never needs an account. Staff run the
+shop from the staff app, which writes orders, inventory, settings, and the
+public tracking copy in Firestore transactions.
+
 ## Apps
 
-- **Staff** — `apps/staff`, Android package `com.example.washtag`. Orders,
-  pricing, payments, inventory, reports, settings, staff accounts.
+- **Staff** — `apps/staff`, Android package `com.example.washtag`, launcher
+  label `WashTag - Staff`. Orders, pricing, payments, inventory, reports,
+  settings, staff accounts.
 - **Customer** — `apps/customer`, Android package
-  `com.example.washtag.customer`. Scan or upload a claim slip QR, live order
-  tracking, no account.
+  `com.example.washtag.customer`, launcher label `WashTag - Customer`. Scan or
+  upload a claim slip QR, live order tracking, no account. Invalid or unknown
+  codes open an Order not found screen.
 
-Both apps share the Firebase project `washtag-b1212` and can be installed side
-by side on one device.
+Both apps share the WashTag design tokens and bundled Manrope, Hanken Grotesk,
+and Source Code Pro fonts. They use the Firebase project `washtag-b1212` and
+can be installed side by side on one device.
 
 ## Run
 
@@ -94,3 +102,15 @@ flutter test
 
 See `apps/staff/README.md`, `apps/customer/README.md`, and
 `TEST_TRACEABILITY.md` for details.
+
+## Project docs
+
+- `PRESENTATION_OUTLINE.md` — 14-slide deck outline.
+- `VIDEO_PRESENTATION_SCRIPT.md` — spoken script with screen and demo cues.
+- `WashTag_Architecture.png` — app, Firestore, and security boundary diagram.
+- `WashTag_Firestore_Rules_Flow.png` — rules flow derived from
+  `firebase/firestore.rules`.
+- `WashTag_Test_Cases.md` and `TEST_TRACEABILITY.md` — test inventory and
+  requirement mapping.
+- `DECISIONS.md` — design and implementation decisions.
+
