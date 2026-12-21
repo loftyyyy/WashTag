@@ -158,6 +158,12 @@ void main() {
     final created = await createSampleOrder(service);
     final downy = await db.doc('inventoryItems/downy').get();
     expect(downy.data()!['quantity'], 0);
+    final movements = await db
+        .collection('inventoryItems')
+        .doc('downy')
+        .collection('stockMovements')
+        .get();
+    expect(movements.docs.single.data()['delta'], 0);
     final order = await db.collection('orders').doc(created.orderId).get();
     expect(order.exists, isTrue);
   });

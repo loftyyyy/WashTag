@@ -238,7 +238,8 @@ class OrderService {
               .collection('stockMovements')
               .doc(),
           {
-            'delta': -amount,
+            // Actual stock removed, so the ledger matches clamped quantities.
+            'delta': -(item.quantity - newQuantity).toDouble(),
             'reason': StockReason.order.name,
             'orderId': orderRef.id,
             'note': 'Order #$orderNumber',
