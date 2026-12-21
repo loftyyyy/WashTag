@@ -41,8 +41,14 @@ class _RestockScreenState extends State<RestockScreen> {
     _itemsStream = context.read<InventoryService>().watchItems();
     final extra = GoRouterState.of(context).extra;
     if (extra is String) _selectedId = extra;
+    _usage.text = _defaultUsage(_category);
+  }
+
+  String _defaultUsage(InventoryCategory category) {
     final settings = context.read<SettingsProvider>().settings;
-    _usage.text = '${settings.detergentMlPerLoad}';
+    return category == InventoryCategory.bleach
+        ? '${settings.bleachMlPerLoad}'
+        : '${settings.detergentMlPerLoad}';
   }
 
   @override
@@ -315,9 +321,7 @@ class _RestockScreenState extends State<RestockScreen> {
                           selected: _category == category,
                           onSelected: (_) => setState(() {
                             _category = category;
-                            _usage.text = category == InventoryCategory.bleach
-                                ? '${context.read<SettingsProvider>().settings.bleachMlPerLoad}'
-                                : '${context.read<SettingsProvider>().settings.detergentMlPerLoad}';
+                            _usage.text = _defaultUsage(category);
                           }),
                         ),
                     ],

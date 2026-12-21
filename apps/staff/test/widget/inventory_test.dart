@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:washtag/app/theme.dart';
 import 'package:washtag/core/models/inventory.dart';
+import 'package:washtag/core/models/shop_settings.dart';
 import 'package:washtag/core/services/auth_provider.dart';
 import 'package:washtag/core/services/inventory_service.dart';
 import 'package:washtag/core/services/settings_service.dart';
+import 'package:washtag/core/widgets/app_widgets.dart';
 import 'package:washtag/features/admin/inventory_audit_screen.dart';
 import 'package:washtag/features/inventory/inventory_list_screen.dart';
 import 'package:washtag/features/inventory/restock_screen.dart';
@@ -211,6 +213,55 @@ void main() {
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.text('Choose an item'), findsOneWidget);
+    });
+
+    testWidgets('new bleach item defaults usage to the bleach setting', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      final router = GoRouter(
+        initialLocation: '/staff/inventory/restock',
+        routes: [
+          GoRoute(
+            path: '/staff/inventory/restock',
+            builder: (context, state) => const RestockScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            ChangeNotifierProvider<SettingsProvider>.value(
+              value: mockSettings(
+                ShopSettings.defaults.copyWith(
+                  detergentMlPerLoad: 120,
+                  bleachMlPerLoad: 50,
+                ),
+              ),
+            ),
+            Provider<InventoryService>.value(
+              value: InventoryService(firestore: FakeFirebaseFirestore()),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'New item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Bleach'));
+      await tester.pumpAndSettle();
+
+      final usageField = find.descendant(
+        of: find.widgetWithText(LabeledField, 'Usage per load'),
+        matching: find.byType(TextFormField),
+      );
+      expect(tester.widget<TextFormField>(usageField).controller!.text, '50');
     });
   });
 }
