@@ -161,6 +161,12 @@ class WashOrder {
   int get extraFeesTotal =>
       extraFees.fold(0, (acc, fee) => acc + fee.amount);
 
+  bool get isOverdue =>
+      status != OrderStatus.ready &&
+      status != OrderStatus.claimed &&
+      estimatedReadyAt != null &&
+      estimatedReadyAt!.isBefore(DateTime.now());
+
   String get firstName {
     final trimmed = customerName.trim();
     if (trimmed.isEmpty) return 'there';

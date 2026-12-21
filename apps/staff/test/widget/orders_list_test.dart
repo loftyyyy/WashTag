@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,6 +172,29 @@ void main() {
       expect(find.text('Washing One'), findsOneWidget);
       expect(find.text('Received Three'), findsOneWidget);
       expect(find.text('Ready Two'), findsNothing);
+    });
+
+    testWidgets('Overdue filter shows active orders past estimated ready', (
+      tester,
+    ) async {
+      final past = Timestamp.fromDate(
+        DateTime.now().subtract(const Duration(hours: 1)),
+      );
+      await db.collection('orders').doc('washing').update({
+        'estimatedReadyAt': past,
+      });
+      await db.collection('orders').doc('ready').update({
+        'estimatedReadyAt': past,
+      });
+      usePhoneSurface(tester);
+      await pumpOrders(tester);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Overdue'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Overdue'));
+      await tester.pumpAndSettle();
+      expect(find.text('Washing One'), findsOneWidget);
+      expect(find.text('Ready Two'), findsNothing);
+      expect(find.text('Received Three'), findsNothing);
     });
   });
 }

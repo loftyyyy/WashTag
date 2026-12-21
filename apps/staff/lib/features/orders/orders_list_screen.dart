@@ -11,7 +11,7 @@ import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
 import '../../core/widgets/status_confirmation.dart';
 
-enum _OrderFilter { all, washing, ready, unpaid }
+enum _OrderFilter { all, washing, ready, unpaid, overdue }
 
 class OrdersListScreen extends StatefulWidget {
   const OrdersListScreen({super.key});
@@ -49,6 +49,8 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
       orders
           .where((order) => order.paymentStatus == PaymentStatus.unpaid)
           .toList(),
+    _OrderFilter.overdue =>
+      orders.where((order) => order.isOverdue).toList(),
   };
 
   bool _isToday(DateTime? value) {
@@ -189,6 +191,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                               _OrderFilter.washing => 'Washing',
                               _OrderFilter.ready => 'Ready',
                               _OrderFilter.unpaid => 'Unpaid',
+                              _OrderFilter.overdue => 'Overdue',
                             },
                             selected: _filter == filter,
                             onSelected: (_) => setState(() => _filter = filter),
