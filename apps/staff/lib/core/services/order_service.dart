@@ -283,11 +283,12 @@ class OrderService {
           );
         }
       }
+      final leavingClaimed = current.status == OrderStatus.claimed &&
+          newStatus != OrderStatus.claimed;
       return current.copyWith(
         status: newStatus,
-        claimedAt: newStatus == OrderStatus.claimed
-            ? DateTime.now()
-            : current.claimedAt,
+        claimedAt: newStatus == OrderStatus.claimed ? DateTime.now() : null,
+        clearClaimedAt: leavingClaimed,
       );
     },
     recordHistory: true,

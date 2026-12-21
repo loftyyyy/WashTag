@@ -252,6 +252,36 @@ void main() {
     expect(history.docs.length, 3);
   });
 
+  test('admin reopening a claimed order clears claimedAt and expiry', () async {
+    final created = await createSampleOrder(service);
+    await service.updateStatus(
+      orderId: created.orderId,
+      newStatus: OrderStatus.ready,
+      actor: actor,
+    );
+    await service.finalizePrice(created.orderId);
+    await service.markPaid(created.orderId);
+    final claimed = await service.updateStatus(
+      orderId: created.orderId,
+      newStatus: OrderStatus.claimed,
+      actor: actor,
+    );
+
+    final reopened = await service.updateStatus(
+      orderId: created.orderId,
+      newStatus: OrderStatus.ready,
+      actor: actor,
+    );
+    expect(reopened.status, OrderStatus.ready);
+    expect(reopened.claimedAt, isNull);
+    final tracking = await db
+        .collection('tracking')
+        .doc(claimed.trackingToken)
+        .get();
+    expect(tracking.data()!['expiresAt'], isNull);
+    expect(tracking.data()!['status'], 'ready');
+  });
+
   test('staff cannot move an order backward but admin can', () async {
     final created = await createSampleOrder(service);
     await service.updateStatus(
