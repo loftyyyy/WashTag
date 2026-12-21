@@ -183,12 +183,20 @@ class _TrackingBody extends StatelessWidget {
 
   final TrackingOrder tracking;
 
-  Future<void> _callShop() async {
+  Future<void> _callShop(BuildContext context) async {
     final phone = tracking.shopPhone.replaceAll(RegExp(r'\s'), '');
     if (phone.isEmpty) return;
     final uri = Uri(scheme: 'tel', path: phone);
-    if (!await launchUrl(uri)) {
-      // The dialer may not exist on a tablet or emulator.
+    var launched = false;
+    try {
+      launched = await launchUrl(uri);
+    } catch (_) {
+      // Fall through to the message below.
+    }
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the dialer.')),
+      );
     }
   }
 
@@ -334,7 +342,9 @@ class _TrackingBody extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _CallShopButton(
-              onPressed: tracking.shopPhone.isEmpty ? null : _callShop,
+              onPressed: tracking.shopPhone.isEmpty
+                  ? null
+                  : () => _callShop(context),
             ),
             const SizedBox(height: 16),
             Center(

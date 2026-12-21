@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -99,6 +100,27 @@ void main() {
     await tester.pump();
     expect(find.text('Order not found'), findsWidgets);
     expect(find.text("Couldn't load your order"), findsNothing);
+  });
+
+  testWidgets('failed call shop launch shows a message', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async => false);
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    await pumpScreen(
+      tester,
+      const TrackingScreen(token: testToken),
+      providers: [Provider<TrackingService>.value(value: service)],
+    );
+    controller.add(trackingOrder(status: 'ready'));
+    await tester.pump();
+    await tester.scrollUntilVisible(find.text('Call shop'), 300);
+    await tester.tap(find.text('Call shop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not open the dialer.'), findsOneWidget);
   });
 
   testWidgets('invalid token does not open tracking', (tester) async {
