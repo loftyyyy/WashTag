@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:washtag/app/theme.dart';
 import 'package:washtag/core/models/order.dart';
 import 'package:washtag/core/services/order_service.dart';
@@ -85,6 +87,7 @@ Widget _app({
     ValueChanged<String>,
     VoidCallback,
   ) builder,
+  Future<BarcodeCapture?> Function(String path)? analyzeImage,
 }) {
   final router = GoRouter(
     initialLocation: '/staff/scan',
@@ -94,6 +97,7 @@ Widget _app({
         builder: (context, state) => StaffScanScreen(
           orderService: service,
           scannerBuilder: builder,
+          analyzeImage: analyzeImage,
         ),
       ),
       GoRoute(
@@ -229,6 +233,38 @@ void main() {
     completer.complete(null);
     await tester.pumpAndSettle();
     expect(service.calls, 1);
+  });
+
+  testWidgets('gallery decode failure shows read error, not invalid QR', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/image_picker');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      return call.method == 'pickImage' ? 'missing.jpg' : null;
+    });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        service: OrderService(firestore: FakeFirebaseFirestore()),
+        analyzeImage: (path) async => throw Exception('decode failed'),
+        builder: (context, onDetect, onRetry) =>
+            _ScannerButtons(onDetect: onDetect, onRetry: onRetry),
+      ),
+    );
+    await tester.tap(find.text('Upload QR code from gallery'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Could not read that image. Try another photo.'),
+      findsOneWidget,
+    );
+    expect(find.text("This isn't a WashTag QR code."), findsNothing);
+    expect(find.text('Scan again'), findsOneWidget);
   });
 
   testWidgets('gallery button paints a dark backdrop under its white label',

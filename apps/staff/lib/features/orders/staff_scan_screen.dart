@@ -18,10 +18,16 @@ typedef StaffScannerBuilder = Widget Function(
 );
 
 class StaffScanScreen extends StatefulWidget {
-  const StaffScanScreen({super.key, this.scannerBuilder, this.orderService});
+  const StaffScanScreen({
+    super.key,
+    this.scannerBuilder,
+    this.orderService,
+    this.analyzeImage,
+  });
 
   final StaffScannerBuilder? scannerBuilder;
   final OrderService? orderService;
+  final Future<BarcodeCapture?> Function(String path)? analyzeImage;
 
   @override
   State<StaffScanScreen> createState() => _StaffScanScreenState();
@@ -153,7 +159,9 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
     await _stopCamera();
     String? token;
     try {
-      final capture = await _controller?.analyzeImage(picked.path);
+      final capture = widget.analyzeImage != null
+          ? await widget.analyzeImage!(picked.path)
+          : await _controller?.analyzeImage(picked.path);
       for (final barcode in capture?.barcodes ?? const <Barcode>[]) {
         final raw = barcode.rawValue;
         if (raw == null) continue;
@@ -161,7 +169,14 @@ class _StaffScanScreenState extends State<StaffScanScreen> {
         if (token != null) break;
       }
     } catch (_) {
-      token = null;
+      if (!mounted) return;
+      setState(() {
+        _uploading = false;
+        _paused = true;
+        _message = 'Could not read that image. Try another photo.';
+        _showScanAgain = true;
+      });
+      return;
     }
     if (!mounted) return;
     setState(() => _uploading = false);
