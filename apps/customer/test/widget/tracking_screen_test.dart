@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -59,6 +60,45 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     expect(controller.hasListener, isFalse);
+  });
+
+  testWidgets('network errors offer a retry instead of not found', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const TrackingScreen(token: testToken),
+      providers: [Provider<TrackingService>.value(value: service)],
+    );
+    controller.addError(
+      FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text("Couldn't load your order"), findsOneWidget);
+    expect(find.text('Order not found'), findsNothing);
+
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    expect(find.text('Loading your order…'), findsOneWidget);
+    verify(() => service.watch(testToken)).called(2);
+  });
+
+  testWidgets('permission denied still reads as order not found', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const TrackingScreen(token: testToken),
+      providers: [Provider<TrackingService>.value(value: service)],
+    );
+    controller.addError(
+      FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Order not found'), findsWidgets);
+    expect(find.text("Couldn't load your order"), findsNothing);
   });
 
   testWidgets('invalid token does not open tracking', (tester) async {

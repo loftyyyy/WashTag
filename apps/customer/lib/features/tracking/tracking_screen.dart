@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -11,27 +12,61 @@ import '../../core/utils/token_parser.dart';
 import '../../core/widgets/app_widgets.dart';
 import 'not_found_screen.dart';
 
-class TrackingScreen extends StatelessWidget {
+class TrackingScreen extends StatefulWidget {
   const TrackingScreen({super.key, required this.token});
 
   final String token;
 
   @override
+  State<TrackingScreen> createState() => _TrackingScreenState();
+}
+
+class _TrackingScreenState extends State<TrackingScreen> {
+  Stream<TrackingOrder?>? _stream;
+  int _attempt = 0;
+
+  bool get _valid => isValidTrackingToken(widget.token);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_valid && _stream == null) {
+      _stream = context.read<TrackingService>().watch(widget.token);
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _attempt++;
+      _stream = context.read<TrackingService>().watch(widget.token);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (!isValidTrackingToken(token)) {
+    if (!_valid) {
       return const NotFoundScreen();
     }
-    final trackingService = context.read<TrackingService>();
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: _buildAppBar(context),
       body: StreamBuilder<TrackingOrder?>(
-        stream: trackingService.watch(token),
+        key: ValueKey(_attempt),
+        stream: _stream,
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            // The rules deny missing or expired tokens, so only that denial
+            // means "not found"; other failures are connectivity problems.
+            if (error is FirebaseException && error.code == 'permission-denied') {
+              return const NotFoundScreen();
+            }
+            return _TrackingError(onRetry: _retry);
+          }
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView(message: 'Loading your order…');
           }
-          if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
+          if (!snapshot.hasData || snapshot.data == null) {
             return const NotFoundScreen();
           }
           final tracking = snapshot.data!;
@@ -94,6 +129,50 @@ class TrackingScreen extends StatelessWidget {
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
         child: Divider(height: 1, color: AppColors.border),
+      ),
+    );
+  }
+}
+
+class _TrackingError extends StatelessWidget {
+  const _TrackingError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.cloud_off_outlined, size: 40, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(
+              "Couldn't load your order",
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Check your connection and try again.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.muted,
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppOutlinedButton(
+              'Try again',
+              icon: Icons.refresh,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
       ),
     );
   }
