@@ -110,6 +110,11 @@ void main() {
             builder: (context, state) =>
                 const Scaffold(body: Text('Inventory stub')),
           ),
+          GoRoute(
+            path: '/staff/inventory/restock',
+            builder: (context, state) =>
+                Scaffold(body: Text('Restock stub ${state.extra}')),
+          ),
         ],
       );
       await tester.pumpWidget(
@@ -131,6 +136,11 @@ void main() {
       expect(find.text('Low stock'), findsWidgets);
       expect(find.text('Laundry detergent'), findsOneWidget);
       expect(find.text('Daily summary'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Laundry detergent'));
+      await tester.tap(find.text('Laundry detergent'));
+      await tester.pumpAndSettle();
+      expect(find.text('Restock stub detergent'), findsOneWidget);
     });
 
     testWidgets('admin dashboard survives a 320px viewport', (tester) async {

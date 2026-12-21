@@ -413,28 +413,35 @@ class _LowStockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        const Icon(AppIcons.warning, size: 18, color: AppColors.lowStock),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            item.name,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+    return InkWell(
+      onTap: () => context.push('/staff/inventory/restock', extra: item.id),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            const Icon(AppIcons.warning, size: 18, color: AppColors.lowStock),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                item.name,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
-          ),
+            Text(
+              '${item.quantityLabel} left',
+              style: AppTypography.metric(
+                context,
+                size: 12.5,
+                color: AppColors.warningText,
+              ),
+            ),
+          ],
         ),
-        Text(
-          '${item.quantityLabel} left',
-          style: AppTypography.metric(
-            context,
-            size: 12.5,
-            color: AppColors.warningText,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

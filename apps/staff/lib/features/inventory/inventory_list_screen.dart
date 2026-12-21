@@ -96,7 +96,9 @@ class _InventoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AppCard(
-      onTap: () => context.push('/staff/inventory/${item.id}'),
+      onTap: () => item.isLow
+          ? context.push('/staff/inventory/restock', extra: item.id)
+          : context.push('/staff/inventory/${item.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -110,8 +112,16 @@ class _InventoryRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (item.isLow)
+              if (item.isLow) ...[
                 const AppPill('Low stock', tone: AppPillTone.warning),
+                IconButton(
+                  tooltip: 'View ${item.name} details',
+                  onPressed: () =>
+                      context.push('/staff/inventory/${item.id}'),
+                  icon: const Icon(AppIcons.chevronRight, size: 20),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 8),

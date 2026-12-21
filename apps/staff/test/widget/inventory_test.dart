@@ -45,12 +45,13 @@ void main() {
           GoRoute(
             path: '/staff/inventory/restock',
             builder: (context, state) =>
-                const Scaffold(body: Text('Restock stub')),
+                Scaffold(body: Text('Restock stub ${state.extra}')),
           ),
           GoRoute(
             path: '/staff/inventory/:id',
-            builder: (context, state) =>
-                const Scaffold(body: Text('Item stub')),
+            builder: (context, state) => Scaffold(
+              body: Text('Item stub ${state.pathParameters['id']}'),
+            ),
           ),
         ],
       );
@@ -75,6 +76,65 @@ void main() {
       expect(find.text('Low stock'), findsOneWidget);
       expect(find.text('Downy'), findsOneWidget);
       expect(find.text('Restock'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Laundry detergent'));
+      await tester.tap(find.text('Laundry detergent'));
+      await tester.pumpAndSettle();
+      expect(find.text('Restock stub detergent'), findsOneWidget);
+    });
+
+    testWidgets('low-stock details icon and normal rows open item details', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      final db = FakeFirebaseFirestore();
+      await seedInventory(db);
+      await db.doc('inventoryItems/detergent').update({'quantity': 900.0});
+      final router = GoRouter(
+        initialLocation: '/staff/inventory',
+        routes: [
+          GoRoute(
+            path: '/staff/inventory',
+            builder: (context, state) => const InventoryListScreen(),
+          ),
+          GoRoute(
+            path: '/staff/inventory/restock',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Restock stub')),
+          ),
+          GoRoute(
+            path: '/staff/inventory/:id',
+            builder: (context, state) => Scaffold(
+              body: Text('Item stub ${state.pathParameters['id']}'),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth()),
+            Provider<InventoryService>.value(
+              value: InventoryService(firestore: db),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('View Laundry detergent details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Item stub detergent'), findsOneWidget);
+
+      router.go('/staff/inventory');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Downy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Item stub downy'), findsOneWidget);
     });
 
     testWidgets('audit log shows item, delta and the staff member', (
