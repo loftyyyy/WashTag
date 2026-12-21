@@ -4,11 +4,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:washtag/app/theme.dart';
+import 'package:washtag/core/models/app_user.dart';
 import 'package:washtag/core/services/auth_provider.dart';
 import 'package:washtag/core/services/staff_service.dart';
 import 'package:washtag/features/admin/staff_list_screen.dart';
 
 import '../helpers/fixtures.dart';
+
+class _FlakyStaffService extends StaffService {
+  _FlakyStaffService(this.fail) : super(firestore: FakeFirebaseFirestore());
+
+  bool fail;
+
+  @override
+  Stream<List<AppUser>> watchUsers() => fail
+      ? Stream.error(Exception('offline'))
+      : Stream.value(const <AppUser>[]);
+}
 
 Future<void> _seedStaff(FakeFirebaseFirestore db) async {
   await db.doc('users/active@washtag.app').set({
@@ -133,6 +145,43 @@ void main() {
         (await db.doc('users/off@washtag.app').get()).data()!['active'],
         isTrue,
       );
+    });
+
+    testWidgets('staff list error shows retry and loads after retry', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      final staff = _FlakyStaffService(true);
+      final router = GoRouter(
+        initialLocation: '/admin/staff',
+        routes: [
+          GoRoute(
+            path: '/admin/staff',
+            builder: (context, state) => const StaffListScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            Provider<StaffService>.value(value: staff),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not load staff accounts.'), findsOneWidget);
+      expect(find.text('No staff accounts'), findsNothing);
+
+      staff.fail = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('No staff accounts'), findsOneWidget);
     });
   });
 }

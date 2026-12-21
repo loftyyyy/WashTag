@@ -9,8 +9,27 @@ import '../../core/services/staff_service.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
 
-class StaffListScreen extends StatelessWidget {
+class StaffListScreen extends StatefulWidget {
   const StaffListScreen({super.key});
+
+  @override
+  State<StaffListScreen> createState() => _StaffListScreenState();
+}
+
+class _StaffListScreenState extends State<StaffListScreen> {
+  Stream<List<AppUser>>? _usersStream;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _usersStream ??= context.read<StaffService>().watchUsers();
+  }
+
+  void _retry() {
+    setState(() {
+      _usersStream = context.read<StaffService>().watchUsers();
+    });
+  }
 
   Future<void> _toggle(BuildContext context, AppUser user) async {
     final nextActive = !user.active;
@@ -64,13 +83,16 @@ class StaffListScreen extends StatelessWidget {
       ],
       padded: false,
       child: StreamBuilder<List<AppUser>>(
-        stream: context.read<StaffService>().watchUsers(),
+        stream: _usersStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView();
           }
           if (snapshot.hasError) {
-            return const ErrorView(message: 'Could not load staff accounts.');
+            return ErrorView(
+              message: 'Could not load staff accounts.',
+              onRetry: _retry,
+            );
           }
           final users = snapshot.data ?? const <AppUser>[];
           if (users.isEmpty) {
