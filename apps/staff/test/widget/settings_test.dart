@@ -59,5 +59,53 @@ void main() {
       expect(find.text('Extra fee presets'), findsOneWidget);
       expect(find.text('Log out'), findsOneWidget);
     });
+
+    testWidgets('shop editor rejects a malformed phone number',
+        (tester) async {
+      usePhoneSurface(tester);
+      final db = FakeFirebaseFirestore();
+      await seedSettings(db);
+      await seedInventory(db);
+      final router = GoRouter(
+        initialLocation: '/admin/settings',
+        routes: [
+          GoRoute(
+            path: '/admin/settings',
+            builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/staff',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Staff stub')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            Provider<SettingsProvider>.value(value: mockSettings()),
+            Provider<InventoryService>.value(
+              value: InventoryService(firestore: db),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Edit').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Shop details'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).last, '123');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a valid shop phone.'), findsOneWidget);
+    });
   });
 }

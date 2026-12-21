@@ -62,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final name = TextEditingController(text: settings.shopName);
     final phone = TextEditingController(text: settings.shopPhone);
     await _openEditor(
-      title: 'Shop name',
+      title: 'Shop details',
       children: [
         LabeledField(
           label: 'Shop name',
@@ -82,10 +82,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (name.text.trim().isEmpty) {
           throw Exception('Enter the shop name.');
         }
+        final shopPhone = phone.text.trim();
+        final digits = shopPhone.replaceAll(RegExp(r'\D'), '');
+        if (shopPhone.isNotEmpty && (digits.length < 7 || digits.length > 13)) {
+          throw Exception('Enter a valid shop phone.');
+        }
         await context.read<SettingsProvider>().save(
           settings.copyWith(
             shopName: name.text.trim(),
-            shopPhone: phone.text.trim(),
+            shopPhone: shopPhone,
           ),
         );
       },
