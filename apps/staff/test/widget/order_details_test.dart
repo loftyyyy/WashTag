@@ -70,5 +70,68 @@ void main() {
       expect(find.text('Add extra fee'), findsNothing);
       expect(find.text('Finalize price'), findsNothing);
     });
+
+    testWidgets('marking paid asks for confirmation first', (tester) async {
+      usePhoneSurface(tester);
+      final db = FakeFirebaseFirestore();
+      await db.collection('orders').doc('unpaid').set(
+            orderData(
+              token: List.filled(32, 'a').join(),
+              orderNumber: 1002,
+              status: 'ready',
+              priceFinal: true,
+              paid: false,
+              total: 175,
+              estimatedTotal: 145,
+            ),
+          );
+      final router = GoRouter(
+        initialLocation: '/staff/orders/unpaid',
+        routes: [
+          GoRoute(
+            path: '/staff/orders/:id',
+            builder: (context, state) =>
+                OrderDetailsScreen(orderId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/staff/orders/:id/slip',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Slip stub')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            Provider<OrderService>.value(value: OrderService(firestore: db)),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Mark as paid (cash)'));
+      await tester.tap(find.text('Mark as paid (cash)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Record cash payment?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      final stillUnpaid = await db.collection('orders').doc('unpaid').get();
+      expect(stillUnpaid.data()!['paymentStatus'], 'unpaid');
+
+      await tester.ensureVisible(find.text('Mark as paid (cash)'));
+      await tester.tap(find.text('Mark as paid (cash)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mark as paid'));
+      await tester.pumpAndSettle();
+      final paid = await db.collection('orders').doc('unpaid').get();
+      expect(paid.data()!['paymentStatus'], 'paid');
+    });
   });
 }
