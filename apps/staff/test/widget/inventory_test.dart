@@ -5,12 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:washtag/app/theme.dart';
+import 'package:washtag/core/models/inventory.dart';
 import 'package:washtag/core/services/auth_provider.dart';
 import 'package:washtag/core/services/inventory_service.dart';
+import 'package:washtag/core/services/settings_service.dart';
 import 'package:washtag/features/admin/inventory_audit_screen.dart';
 import 'package:washtag/features/inventory/inventory_list_screen.dart';
+import 'package:washtag/features/inventory/restock_screen.dart';
 
 import '../helpers/fixtures.dart';
+
+class _FlakyInventory extends InventoryService {
+  _FlakyInventory(this.fail) : super(firestore: FakeFirebaseFirestore());
+
+  bool fail;
+
+  @override
+  Stream<List<InventoryItem>> watchItems() => fail
+      ? Stream.error(Exception('offline'))
+      : Stream.value(const <InventoryItem>[]);
+}
 
 void main() {
   group('BB-STF004 / FN-003 inventory low stock and history entry points', () {
@@ -157,6 +171,46 @@ void main() {
       expect(find.text('Delivery'), findsOneWidget);
       expect(find.text('Physical count'), findsOneWidget);
       expect(find.text('Order #1001'), findsOneWidget);
+    });
+
+    testWidgets('restock item list shows error and retries', (tester) async {
+      usePhoneSurface(tester);
+      final inventory = _FlakyInventory(true);
+      final router = GoRouter(
+        initialLocation: '/staff/inventory/restock',
+        routes: [
+          GoRoute(
+            path: '/staff/inventory/restock',
+            builder: (context, state) => const RestockScreen(),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            ChangeNotifierProvider<SettingsProvider>.value(
+              value: mockSettings(),
+            ),
+            Provider<InventoryService>.value(value: inventory),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not load inventory items.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Choose an item'), findsNothing);
+
+      inventory.fail = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose an item'), findsOneWidget);
     });
   });
 }

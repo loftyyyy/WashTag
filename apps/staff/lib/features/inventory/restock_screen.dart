@@ -29,7 +29,7 @@ class _RestockScreenState extends State<RestockScreen> {
   final _reorder = TextEditingController(text: '10');
   final _price = TextEditingController(text: '10');
   final _usage = TextEditingController();
-  late final Stream<List<InventoryItem>> _itemsStream;
+  late Stream<List<InventoryItem>> _itemsStream;
   InventoryCategory _category = InventoryCategory.detergent;
   bool _saving = false;
 
@@ -144,6 +144,12 @@ class _RestockScreenState extends State<RestockScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  void _retry() {
+    setState(() {
+      _itemsStream = context.read<InventoryService>().watchItems();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -154,6 +160,15 @@ class _RestockScreenState extends State<RestockScreen> {
       child: StreamBuilder<List<InventoryItem>>(
         stream: _itemsStream,
         builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const LoadingView();
+          }
+          if (snapshot.hasError) {
+            return ErrorView(
+              message: 'Could not load inventory items.',
+              onRetry: _retry,
+            );
+          }
           final items = snapshot.data ?? const <InventoryItem>[];
           final matches = _selectedId == null
               ? const <InventoryItem>[]
