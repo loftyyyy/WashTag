@@ -78,9 +78,14 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
           showNav: false,
           child: snapshot.connectionState == ConnectionState.waiting
               ? const LoadingView()
-              : item == null
-                  ? const ErrorView(message: 'Item not found.')
-                  : _ItemBody(
+              : snapshot.hasError
+                  ? const ErrorView(
+                      message: 'Could not load this item. Check your connection '
+                          'and try again.',
+                    )
+                  : item == null
+                      ? const ErrorView(message: 'Item not found.')
+                      : _ItemBody(
                       item: item,
                       movementsStream: _movementsStream,
                       onAdjust: () => _adjust(item),
