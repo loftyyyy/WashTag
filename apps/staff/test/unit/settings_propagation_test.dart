@@ -86,6 +86,25 @@ void main() {
       expect(detergent.data()!['quantity'], 4800);
     });
 
+    test('existing tracking docs get the new shop name and phone', () async {
+      const token = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+      await db.doc('tracking/$token').set({
+        'orderNumber': 1001,
+        'shopName': 'Old Shop',
+        'shopPhone': '09170000000',
+        'status': 'washing',
+      });
+      final updated = ShopSettings.defaults.copyWith(
+        shopName: 'New Shop',
+        shopPhone: '09171234567',
+      );
+      await settingsService.saveShop(updated);
+      final tracking = await db.doc('tracking/$token').get();
+      expect(tracking.data()!['shopName'], 'New Shop');
+      expect(tracking.data()!['shopPhone'], '09171234567');
+      expect(tracking.data()!['status'], 'washing');
+    });
+
     test('historical order total is not mutated by settings changes',
         () async {
       await settingsService.saveShop(

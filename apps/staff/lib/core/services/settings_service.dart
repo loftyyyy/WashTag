@@ -30,6 +30,30 @@ class SettingsService {
         'shopPhone': settings.shopPhone,
       });
     await batch.commit();
+    await _syncTrackingShop(settings);
+  }
+
+  /// Tracking copies carry shop name and phone; refresh them on settings save.
+  Future<void> _syncTrackingShop(ShopSettings settings) async {
+    final orders = await _db.collection('orders').get();
+    final tokens = orders.docs
+        .map((doc) => doc.data()['trackingToken'])
+        .whereType<String>()
+        .where((token) => token.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    for (var i = 0; i < tokens.length; i += 450) {
+      final end = i + 450 < tokens.length ? i + 450 : tokens.length;
+      final batch = _db.batch();
+      for (final token in tokens.sublist(i, end)) {
+        batch.set(
+          _db.collection('tracking').doc(token),
+          {'shopName': settings.shopName, 'shopPhone': settings.shopPhone},
+          SetOptions(merge: true),
+        );
+      }
+      await batch.commit();
+    }
   }
 
   Stream<Map<String, dynamic>?> watchPublicShop() => _db
