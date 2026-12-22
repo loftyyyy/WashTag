@@ -62,8 +62,10 @@ cd apps/customer
 flutter run -d chrome
 ```
 
-Web defaults to the real Firebase project. Staff web supports email/password
-sign-in; Google sign-in stays mobile-only. To use host emulators from web, pass
+Web defaults to the real Firebase project. Staff web signs in with email and
+password only; Google sign-in stays mobile-only. Staff added in the app sign in
+with Google on mobile and need a Firebase Auth email/password account to use
+web. To use host emulators from web, pass
 `--dart-define=EMULATOR_HOST=localhost`.
 
 Build static web output with `flutter build web` inside either app.

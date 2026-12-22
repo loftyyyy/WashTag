@@ -164,6 +164,20 @@ same transaction.
 **Reason:** Section 5 requires `expiresAt` to be null until claimed, then
 `claimedAt + 3 days`.
 
+## Admin-added staff use Google sign-in; web is email/password only
+
+**Decision:** **Add staff** creates only `users/{email}`, not a Firebase Auth
+account. Docs state that added staff sign in with Google on mobile and need an
+existing Firebase Auth email/password account to use staff web.
+
+**Reason:** Creating another user's Auth account needs the Admin SDK or Cloud
+Functions, which section 13 excludes from the app. Section 3 defines Add staff
+as a Google-email pre-registration. Seed-created demo accounts and Console-made
+accounts cover web email/password.
+
+**Alternatives:** Invite email flow or client-side account creation (signs the
+admin out and is not supported by Firebase Auth); removing web support.
+
 ## Orders cannot be deleted
 
 **Decision:** Firestore rules deny deleting `orders` documents for every role,

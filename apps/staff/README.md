@@ -57,7 +57,8 @@ flutterfire configure --project=<your-project-id> --platforms=android
 
 Then enable these sign-in providers in Firebase Console → Authentication:
 
-1. Email/Password (for accounts created by the seed script or by an admin).
+1. Email/Password (for the seeded demo accounts and accounts you create in the
+   Firebase Console or with the Firebase Admin SDK).
 2. Google (the OAuth web client is set in `lib/core/services/auth_service.dart`;
    override with `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` if you use another
    project).
@@ -106,7 +107,10 @@ The app opens on the staff login screen. There is no customer interface here;
 customer tracking lives in the separate customer app.
 
 Chrome is supported with `flutter run -d chrome`. Web uses email/password only;
-Google sign-in remains mobile-only.
+Google sign-in remains mobile-only. Staff added through **Add staff** have no
+Firebase Auth account: they sign in with Google on mobile, and cannot use web
+until an email/password account exists for their email in Firebase Auth (create
+it in the Firebase Console or with the Firebase Admin SDK).
 
 Seeded demo accounts:
 
@@ -116,8 +120,9 @@ Seeded demo accounts:
 | Staff | `staff@washtag.app` | `staff12345` |
 
 Change these passwords before using a real project. Admin-created staff sign in
-with Google; email/password accounts must also exist in Firebase Auth (the seed
-script creates the demo ones).
+with Google on mobile; **Add staff** does not create a Firebase Auth account, so
+email/password sign-in only works for accounts that already exist in Firebase
+Auth (the seed script creates the demo ones).
 
 ## Where data lives
 
