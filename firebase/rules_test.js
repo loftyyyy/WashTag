@@ -258,6 +258,12 @@ describe('tracking security', () => {
         .update({ trackingToken: 'd'.repeat(32) }),
     );
   });
+
+  it('denies deleting orders, even for admin, so tracking is not orphaned', async () => {
+    await assertFails(staff().doc('orders/order1').delete());
+    await assertFails(admin().doc('orders/order1').delete());
+    await assertSucceeds(staff().doc('orders/order1').get());
+  });
 });
 
 describe('settings and users security', () => {

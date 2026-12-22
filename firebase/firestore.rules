@@ -71,7 +71,8 @@ service cloud.firestore {
         && request.resource.data.trackingToken.matches('^[0-9a-f]{32}$');
       allow update: if isStaff()
         && request.resource.data.trackingToken == resource.data.trackingToken;
-      allow delete: if isStaff();
+      // Orders are never deleted, so tracking/{token} docs cannot be orphaned.
+      allow delete: if false;
 
       match /statusHistory/{entryId} {
         allow read, write: if isStaff();

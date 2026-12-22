@@ -164,6 +164,19 @@ same transaction.
 **Reason:** Section 5 requires `expiresAt` to be null until claimed, then
 `claimedAt + 3 days`.
 
+## Orders cannot be deleted
+
+**Decision:** Firestore rules deny deleting `orders` documents for every role,
+including admin. `tracking/{token}` stays until it expires (`claimedAt + 3 days`)
+or is overwritten.
+
+**Reason:** No screen deletes orders, and deleting a private order while its
+public tracking document remains would leave customers opening a live tracking
+page for a removed order.
+
+**Alternatives:** Admin-only delete that also deletes `tracking/{token}`. That
+adds an untested UI flow and multi-document cleanup for no requirement.
+
 ## No anonymous auth or App Check in this build
 
 **Decision:** Skip the optional hardening in section 5.
