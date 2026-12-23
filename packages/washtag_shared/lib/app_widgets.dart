@@ -62,7 +62,7 @@ class AppPill extends StatelessWidget {
       AppPillTone.accent => (AppColors.accentSoft, AppColors.accentText),
       AppPillTone.success => (AppColors.successSurface, AppColors.successText),
       AppPillTone.warning => (AppColors.warningSurface, AppColors.warningText),
-      AppPillTone.muted => (const Color(0xFFEEF2F3), AppColors.muted),
+      AppPillTone.muted => (AppColors.mutedSurface, AppColors.muted),
       AppPillTone.neutral => (AppColors.surface, AppColors.muted),
     };
     return Container(
@@ -285,7 +285,7 @@ class CalloutBox extends StatelessWidget {
     final background = switch (tone) {
       AppPillTone.warning => AppColors.warningSurface,
       AppPillTone.accent => AppColors.accentSoft,
-      _ => const Color(0xFFEEF2F3),
+      _ => AppColors.mutedSurface,
     };
     final foreground = switch (tone) {
       AppPillTone.warning => AppColors.warningText,

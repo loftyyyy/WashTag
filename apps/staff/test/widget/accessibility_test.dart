@@ -27,6 +27,30 @@ void main() {
     }
   });
 
+  testWidgets('header action button meets the 44dp touch target', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: Center(
+            child: AppHeaderActionButton(
+              label: 'New order',
+              icon: AppIcons.add,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final size = tester.getSize(
+      find.widgetWithText(FilledButton, 'New order'),
+    );
+    expect(size.height, greaterThanOrEqualTo(44));
+  });
+
   testWidgets('stock bar announces low state and percentage', (tester) async {
     final handle = tester.ensureSemantics();
     try {

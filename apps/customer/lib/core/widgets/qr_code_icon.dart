@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
+
 class QrCodeIcon extends StatelessWidget {
   const QrCodeIcon({
     super.key,
     this.size = 64,
-    this.color = const Color(0xFF0E7C86),
+    this.color = AppColors.accent,
   });
 
   final double size;

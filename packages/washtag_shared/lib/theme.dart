@@ -10,6 +10,7 @@ class AppColors {
   static const accent = Color(0xFF0E7C86);
   static const accentSoft = Color(0xFFE3F2F3);
   static const accentText = Color(0xFF0A5F67);
+  static const mutedSurface = Color(0xFFEEF2F3);
   static const warningSurface = Color(0xFFFDEBD3);
   static const warningText = Color(0xFF8A4A06);
   static const lowStock = Color(0xFFB45309);
