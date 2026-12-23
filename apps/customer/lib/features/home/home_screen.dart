@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 import '../../core/services/settings_service.dart';
@@ -8,8 +9,30 @@ import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/qr_code_icon.dart';
 
+const _staffLoginUrl = String.fromEnvironment(
+  'STAFF_LOGIN_URL',
+  defaultValue: 'https://washtag-b1212.web.app/login',
+);
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  Future<void> _openStaffLogin(BuildContext context) async {
+    var launched = false;
+    try {
+      launched = await launchUrl(
+        Uri.parse(_staffLoginUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      // Fall through to the message below.
+    }
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Could not open staff login.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +179,14 @@ class HomeScreen extends StatelessWidget {
                     icon: const Icon(Icons.image_outlined, size: 20),
                     label: const Text('Upload QR code from gallery'),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => _openStaffLogin(context),
+                      child: const Text('Shop staff? Log in'),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   AppCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,

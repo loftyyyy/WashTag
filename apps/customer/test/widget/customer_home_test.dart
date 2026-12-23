@@ -1,5 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -51,12 +52,50 @@ void main() {
     final qrIcon = tester.widget<QrCodeIcon>(find.byType(QrCodeIcon));
     expect(qrIcon.size, 64);
     expect(qrIcon.color, AppColors.accent);
-    expect(find.textContaining('staff', findRichText: true), findsNothing);
-    expect(find.textContaining('login', findRichText: true), findsNothing);
+    expect(find.text('Shop staff? Log in'), findsOneWidget);
 
     await tester.tap(find.text('Scan QR code'));
     await tester.pumpAndSettle();
     expect(find.text('Scan stub'), findsOneWidget);
+  });
+
+  testWidgets('staff login link opens the staff web login', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    MethodCall? captured;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      captured = call;
+      return true;
+    });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    usePhoneSurface(tester);
+    final db = FakeFirebaseFirestore();
+    await seedPublicShop(db);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<SettingsService>.value(
+            value: SettingsService(firestore: db),
+          ),
+        ],
+        child: MaterialApp(theme: buildAppTheme(), home: const HomeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Shop staff? Log in'));
+    await tester.tap(find.text('Shop staff? Log in'));
+    await tester.pumpAndSettle();
+
+    expect(captured, isNotNull);
+    expect(captured!.method, 'launch');
+    expect(
+      captured!.arguments.toString(),
+      contains('https://washtag-b1212.web.app/login'),
+    );
   });
 
   testWidgets('upload button opens the upload route', (tester) async {
