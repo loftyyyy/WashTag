@@ -107,5 +107,65 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Enter a valid shop phone.'), findsOneWidget);
     });
+
+    testWidgets('deleting a fee preset asks for confirmation', (tester) async {
+      usePhoneSurface(tester);
+      final db = FakeFirebaseFirestore();
+      await seedSettings(db);
+      await seedInventory(db);
+      final auth = mockAuth(admin: true);
+      final provider = SettingsProvider(
+        SettingsService(firestore: db),
+        auth,
+      );
+      addTearDown(provider.dispose);
+      final router = GoRouter(
+        initialLocation: '/admin/settings',
+        routes: [
+          GoRoute(
+            path: '/admin/settings',
+            builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/staff',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Staff stub')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: auth),
+            ChangeNotifierProvider<SettingsProvider>.value(value: provider),
+            Provider<InventoryService>.value(
+              value: InventoryService(firestore: db),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Delete preset').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Thick items drying fee?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thick items drying fee'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Delete preset').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Thick items drying fee'), findsNothing);
+      expect(find.text('Jeans / denim'), findsOneWidget);
+    });
   });
 }
