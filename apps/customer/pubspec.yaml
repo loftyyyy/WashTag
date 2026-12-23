@@ -20,6 +20,8 @@ dependencies:
   mobile_scanner: ^7.5.0
   provider: ^6.1.5+1
   url_launcher: ^6.3.3
+  washtag_shared:
+    path: ../../packages/washtag_shared
 
 dev_dependencies:
   flutter_test:
