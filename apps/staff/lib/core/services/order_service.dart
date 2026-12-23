@@ -29,10 +29,9 @@ class OrderService {
   final FirebaseFirestore _db;
   final TrackingTokenService _tokens;
 
-  Stream<List<WashOrder>> watchOrders({int limit = 200}) => _db
+  Stream<List<WashOrder>> watchOrders() => _db
       .collection('orders')
       .orderBy('createdAt', descending: true)
-      .limit(limit)
       .snapshots()
       .map(
         (snapshot) =>

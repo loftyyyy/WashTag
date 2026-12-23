@@ -252,11 +252,7 @@ class ReportService {
   Future<DashboardData> loadDashboard() async {
     final results = await Future.wait([
       ordersForDay(DateTime.now()),
-      _db
-          .collection('orders')
-          .orderBy('createdAt', descending: true)
-          .limit(200)
-          .get(),
+      _db.collection('orders').get(),
       _inventory.getItems(),
     ]);
     final today = results[0] as List<WashOrder>;

@@ -106,6 +106,39 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    test('watchOrders keeps older unpaid orders past the recent 200', () async {
+      final now = DateTime.now();
+      final batch = db.batch();
+      for (var i = 0; i < 200; i++) {
+        batch.set(
+          db.collection('orders').doc('recent-$i'),
+          orderData(
+            token: i.toRadixString(16).padLeft(32, '0'),
+            orderNumber: 2000 + i,
+            status: 'claimed',
+            priceFinal: true,
+            paid: true,
+            createdAt: now.add(Duration(milliseconds: i)),
+          ),
+        );
+      }
+      batch.set(
+        db.collection('orders').doc('older-unpaid'),
+        orderData(
+          token: List.filled(32, 'd').join(),
+          orderNumber: 1500,
+          status: 'drying',
+          createdAt: now.subtract(const Duration(days: 10)),
+        ),
+      );
+      await batch.commit();
+
+      final orders = await service.watchOrders().first;
+
+      expect(orders, hasLength(204));
+      expect(orders.where((order) => order.id == 'older-unpaid'), hasLength(1));
+    });
+
     testWidgets('next status asks for confirmation before updating', (
       tester,
     ) async {
