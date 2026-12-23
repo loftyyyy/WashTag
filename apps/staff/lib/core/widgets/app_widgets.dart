@@ -330,6 +330,7 @@ class QuantityStepper extends StatelessWidget {
       children: [
         _StepButton(
           icon: AppIcons.remove,
+          tooltip: 'Decrease quantity',
           enabled: value > min,
           onPressed: () => onChanged((value - step).clamp(min, max)),
         ),
@@ -355,6 +356,7 @@ class QuantityStepper extends StatelessWidget {
         ),
         _StepButton(
           icon: AppIcons.add,
+          tooltip: 'Increase quantity',
           enabled: value < max,
           onPressed: () => onChanged((value + step).clamp(min, max)),
         ),
@@ -366,28 +368,38 @@ class QuantityStepper extends StatelessWidget {
 class _StepButton extends StatelessWidget {
   const _StepButton({
     required this.icon,
+    required this.tooltip,
     required this.onPressed,
     required this.enabled,
   });
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback onPressed;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 44,
-      height: 44,
-      child: OutlinedButton(
-        onPressed: enabled ? onPressed : null,
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(44, 44),
-          side: const BorderSide(color: AppColors.inputBorder),
-          foregroundColor: AppColors.ink,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: OutlinedButton(
+            onPressed: enabled ? onPressed : null,
+            style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(44, 44),
+              side: const BorderSide(color: AppColors.inputBorder),
+              foregroundColor: AppColors.ink,
+            ),
+            child: Icon(icon, size: 18),
+          ),
         ),
-        child: Icon(icon, size: 18),
       ),
     );
   }
@@ -401,14 +413,21 @@ class StockBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: LinearProgressIndicator(
-        value: fraction.clamp(0, 1),
-        minHeight: 7,
-        backgroundColor: AppColors.accentSoft,
-        valueColor: AlwaysStoppedAnimation(
-          low ? AppColors.lowStock : AppColors.accent,
+    final value = fraction.clamp(0.0, 1.0).toDouble();
+    return Semantics(
+      label: low ? 'Low stock' : 'Stock level',
+      value: '${(value * 100).round()}%',
+      child: ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 7,
+            backgroundColor: AppColors.accentSoft,
+            valueColor: AlwaysStoppedAnimation(
+              low ? AppColors.lowStock : AppColors.accent,
+            ),
+          ),
         ),
       ),
     );
