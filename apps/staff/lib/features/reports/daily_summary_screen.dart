@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -9,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/services/auth_provider.dart';
 import '../../core/services/report_service.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/report_export_file.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/staff_scaffold.dart';
 
@@ -166,14 +164,13 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
         ..writeln('Cash due,${data.cashDue}')
         ..writeln()
         ..write(ReportService.buildCsv(data.orderRows));
-      final directory = await getTemporaryDirectory();
-      final file = File(
-        '${directory.path}/washtag-summary-${dateKey(data.start)}-${dateKey(data.end)}.csv',
+      final file = await buildSummaryCsvFile(
+        'washtag-summary-${dateKey(data.start)}-${dateKey(data.end)}.csv',
+        buffer.toString(),
       );
-      await file.writeAsString(buffer.toString());
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(file.path, mimeType: 'text/csv')],
+          files: [file],
           subject: 'WashTag summary $range',
           text: 'WashTag summary for $range.',
         ),

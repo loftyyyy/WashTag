@@ -119,14 +119,14 @@ void main() {
     tester,
   ) async {
     usePhoneSurface(tester);
-    final image = _qrImage();
+    final bytes = (await tester.runAsync(() => _qrImage().readAsBytes()))!;
     final router = GoRouter(
       initialLocation: '/upload',
       routes: [
         GoRoute(
           path: '/upload',
           builder: (context, state) => UploadScreen(
-            pickImage: () async => XFile(image.path),
+            pickImage: () async => XFile.fromData(bytes, name: 'slip.png'),
             decodeToken: (path) async => testToken,
           ),
         ),
@@ -153,12 +153,12 @@ void main() {
 
   testWidgets('image without QR shows inline error', (tester) async {
     usePhoneSurface(tester);
-    final image = _qrImage();
+    final bytes = (await tester.runAsync(() => _qrImage().readAsBytes()))!;
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
         home: UploadScreen(
-          pickImage: () async => XFile(image.path),
+          pickImage: () async => XFile.fromData(bytes, name: 'slip.png'),
           decodeToken: (path) async => null,
         ),
       ),

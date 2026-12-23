@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +22,7 @@ class UploadScreen extends StatefulWidget {
 class _UploadScreenState extends State<UploadScreen> {
   final _picker = ImagePicker();
   MobileScannerController? _scanner;
-  File? _image;
+  Uint8List? _imageBytes;
   String? _token;
   String? _error;
   bool _reading = false;
@@ -47,12 +47,14 @@ class _UploadScreenState extends State<UploadScreen> {
         : await _picker.pickImage(source: ImageSource.gallery);
     if (picked == null) return;
     setState(() {
-      _image = File(picked.path);
       _token = null;
       _error = null;
       _reading = true;
     });
     try {
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() => _imageBytes = bytes);
       String? token;
       if (widget.decodeToken != null) {
         token = await widget.decodeToken!(picked.path);
@@ -109,7 +111,7 @@ class _UploadScreenState extends State<UploadScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (_image != null)
+                  if (_imageBytes != null)
                     Container(
                       height: 280,
                       width: double.infinity,
@@ -119,7 +121,7 @@ class _UploadScreenState extends State<UploadScreen> {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: Image.file(_image!, fit: BoxFit.cover),
+                      child: Image.memory(_imageBytes!, fit: BoxFit.cover),
                     )
                   else
                     Container(
@@ -186,7 +188,9 @@ class _UploadScreenState extends State<UploadScreen> {
                   ],
                   const SizedBox(height: 20),
                   AppOutlinedButton(
-                    _image == null ? 'Choose an image' : 'Choose another image',
+                    _imageBytes == null
+                        ? 'Choose an image'
+                        : 'Choose another image',
                     onPressed: _pick,
                     icon: Icons.photo_library_outlined,
                   ),
