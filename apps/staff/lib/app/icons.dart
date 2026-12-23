@@ -7,6 +7,7 @@ abstract final class AppIcons {
   static const badge = Symbols.badge;
   static const barChart = Symbols.bar_chart;
   static const calendarToday = Symbols.calendar_today;
+  static const call = Symbols.call;
   static const check = Symbols.check;
   static const chevronRight = Symbols.chevron_right;
   static const circle = Symbols.circle;

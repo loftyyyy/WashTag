@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/order.dart';
@@ -129,6 +130,22 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       () => context.read<OrderService>().markPaid(order.id),
       success: 'Payment recorded as cash.',
     );
+  }
+
+  Future<void> _callCustomer(WashOrder order) async {
+    final phone = order.customerPhone.replaceAll(RegExp(r'\s'), '');
+    if (phone.isEmpty) return;
+    var launched = false;
+    try {
+      launched = await launchUrl(Uri(scheme: 'tel', path: phone));
+    } catch (_) {
+      // Fall through to the message below.
+    }
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the dialer.')),
+      );
+    }
   }
 
   Future<void> _editReadyAt(WashOrder order) async {
@@ -423,6 +440,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           const CalloutBox(
             child: Text('Paid in cash. The price is final and locked.'),
           ),
+        const SizedBox(height: 10),
+        AppOutlinedButton(
+          'Call customer',
+          icon: AppIcons.call,
+          onPressed: order.customerPhone.trim().isEmpty
+              ? null
+              : () => _callCustomer(order),
+        ),
         const SizedBox(height: 10),
         AppOutlinedButton(
           'Show QR slip',
