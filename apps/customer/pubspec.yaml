@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   cloud_firestore: ^7.2.0
+  # Extra beyond context.md section 2; reasons in root README.
   device_info_plus: ^13.3.0
   firebase_core: ^5.2.0
   go_router: ^18.1.5

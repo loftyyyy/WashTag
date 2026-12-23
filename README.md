@@ -29,6 +29,19 @@ Both apps share the WashTag design tokens and bundled Manrope, Hanken Grotesk,
 and Source Code Pro fonts. They use the Firebase project `washtag-b1212` and
 can be installed side by side on one device.
 
+### Extra packages beyond the core stack
+
+`context.md` section 2 lists the core packages. These extras are still needed:
+
+- `device_info_plus` (both apps): debug builds use it to detect a physical phone
+  so emulator hosts only apply on simulators/emulators.
+- `material_symbols_icons` (staff): backs the centralized `AppIcons` tokens.
+- `path_provider` (staff): temporary CSV and PNG files for sharing on mobile.
+- `url_launcher` (both apps): **Call shop** in customer tracking and **Call
+  customer** on staff order details.
+- `cupertino_icons` (both apps): Flutter template default icon font.
+- Dev/test only: `fake_cloud_firestore`, `mocktail`, `flutter_lints`.
+
 ## Run
 
 Each app is its own Flutter package. Run from its folder.

@@ -47,6 +47,7 @@ dependencies:
   printing: ^5.15.1
   share_plus: ^13.3.1
   intl: ^0.20.3
+  # Extra packages beyond context.md section 2; reasons in root README.
   path_provider: ^2.1.6
   device_info_plus: ^13.3.0
   material_symbols_icons: ^4.2960.0
