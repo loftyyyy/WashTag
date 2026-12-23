@@ -141,12 +141,19 @@ class ReportService {
 
     final results = await Future.wait([
       _ordersQuery(chartStart, endExclusive).get(),
-      _inventory.getItems(),
+      _inventory.getItems(includeInactive: true),
+      _db
+          .collectionGroup('stockMovements')
+          .where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(first))
+          .where('at', isLessThan: Timestamp.fromDate(endExclusive))
+          .get(),
     ]);
     final chartOrders = (results[0] as QuerySnapshot<Map<String, dynamic>>).docs
         .map(WashOrder.fromDoc)
         .toList(growable: false);
     final items = results[1] as List<InventoryItem>;
+    final movements =
+        (results[2] as QuerySnapshot<Map<String, dynamic>>).docs;
 
     final orders = chartOrders.where((order) {
       final createdAt = order.createdAt;
@@ -168,30 +175,26 @@ class ReportService {
       }
     }
 
-    final supplies = (await Future.wait(
-      items.map((item) async {
-        final movements = await _db
-            .collection('inventoryItems')
-            .doc(item.id)
-            .collection('stockMovements')
-            .where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(first))
-            .where('at', isLessThan: Timestamp.fromDate(endExclusive))
-            .get();
-        var used = 0.0;
-        for (final doc in movements.docs) {
-          final movement = StockMovement.fromDoc(doc);
-          if (movement.reason == StockReason.order && movement.delta < 0) {
-            used += -movement.delta;
-          }
-        }
-        if (used <= 0) return null;
-        return SupplyUse(
-          name: item.name,
-          category: item.category,
-          amount: used,
-        );
-      }),
-    )).whereType<SupplyUse>().toList(growable: false);
+    final usedByItem = <String, double>{};
+    for (final doc in movements) {
+      final movement = StockMovement.fromDoc(doc);
+      if (movement.reason != StockReason.order || movement.delta >= 0) {
+        continue;
+      }
+      final itemId = doc.reference.parent.parent?.id;
+      if (itemId == null) continue;
+      usedByItem.update(itemId, (used) => used - movement.delta,
+          ifAbsent: () => -movement.delta);
+    }
+    final supplies = <SupplyUse>[
+      for (final item in items)
+        if ((usedByItem[item.id] ?? 0) > 0)
+          SupplyUse(
+            name: item.name,
+            category: item.category,
+            amount: usedByItem[item.id]!,
+          ),
+    ];
 
     return SummaryData(
       start: first,

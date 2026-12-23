@@ -115,7 +115,39 @@ void main() {
       );
     });
 
-    test('dashboard counts stages and low-stock items', () async {
+    test('sums stock movements for deactivated items too', () async {
+    await db.doc('inventoryItems/retired-bleach').set(
+      const InventoryItem(
+        id: 'retired-bleach',
+        name: 'Retired bleach',
+        category: InventoryCategory.bleach,
+        quantity: 0,
+        reorderLevel: 500,
+        active: false,
+      ).toMap(),
+    );
+    await db
+        .collection('inventoryItems')
+        .doc('retired-bleach')
+        .collection('stockMovements')
+        .doc('old-use')
+        .set({
+          'delta': -50.0,
+          'reason': 'order',
+          'at': Timestamp.fromDate(DateTime.now()),
+        });
+
+    final today = DateTime.now();
+    final summary = await service.loadSummary(start: today, end: today);
+
+    expect(summary.supplies.map((supply) => supply.name), [
+      'Laundry detergent',
+      'Retired bleach',
+    ]);
+    expect(summary.supplies.last.amount, 50);
+  });
+
+  test('dashboard counts stages and low-stock items', () async {
       final dashboard = await service.loadDashboard();
       expect(dashboard.orders, 2);
       expect(dashboard.cashCollected, 175);

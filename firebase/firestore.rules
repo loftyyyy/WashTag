@@ -97,6 +97,11 @@ service cloud.firestore {
       }
     }
 
+    // Collection-group reads for report aggregation (staff-only).
+    match /{path=**}/stockMovements/{movementId} {
+      allow read: if isStaff();
+    }
+
     // ---- Counters ----------------------------------------------------------
     match /counters/{counterId} {
       allow read, write: if isStaff();

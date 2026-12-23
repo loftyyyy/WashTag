@@ -113,5 +113,26 @@ void main() {
       });
       expect(item.isLow, isTrue);
     });
+
+    test('getItems can include deactivated items', () async {
+      await db.doc('inventoryItems/retired').set(
+        const InventoryItem(
+          id: 'retired',
+          name: 'Retired softener',
+          category: InventoryCategory.softener,
+          quantity: 0,
+          reorderLevel: 10,
+          active: false,
+        ).toMap(),
+      );
+
+      expect((await service.getItems()).map((item) => item.id), [
+        'detergent',
+      ]);
+      expect(
+        (await service.getItems(includeInactive: true)).map((item) => item.id),
+        containsAll(['detergent', 'retired']),
+      );
+    });
   });
 }

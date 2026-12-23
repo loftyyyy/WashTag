@@ -39,8 +39,11 @@ class InventoryService {
               ),
       );
 
-  Future<List<InventoryItem>> getItems() async {
-    final snapshot = await _items.where('active', isEqualTo: true).get();
+  Future<List<InventoryItem>> getItems({bool includeInactive = false}) async {
+    final query = includeInactive
+        ? _items
+        : _items.where('active', isEqualTo: true);
+    final snapshot = await query.get();
     return snapshot.docs.map(InventoryItem.fromDoc).toList(growable: false);
   }
 
