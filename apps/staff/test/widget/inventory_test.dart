@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +28,15 @@ class _FlakyInventory extends InventoryService {
   Stream<List<InventoryItem>> watchItems() => fail
       ? Stream.error(Exception('offline'))
       : Stream.value(const <InventoryItem>[]);
+}
+
+class _PendingInventory extends InventoryService {
+  _PendingInventory() : super(firestore: FakeFirebaseFirestore());
+
+  final controller = StreamController<List<InventoryItem>>();
+
+  @override
+  Stream<List<InventoryItem>> watchItems() => controller.stream;
 }
 
 void main() {
@@ -322,6 +333,107 @@ void main() {
         matching: find.byType(TextFormField),
       );
       expect(tester.widget<TextFormField>(usageField).controller!.text, '50');
+    });
+
+    testWidgets('restock list shows loading until inventory arrives', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      final inventory = _PendingInventory();
+      addTearDown(inventory.controller.close);
+      final router = GoRouter(
+        initialLocation: '/staff/inventory/restock',
+        routes: [
+          GoRoute(
+            path: '/staff/inventory/restock',
+            builder: (context, state) => const RestockScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            ChangeNotifierProvider<SettingsProvider>.value(
+              value: mockSettings(),
+            ),
+            Provider<InventoryService>.value(value: inventory),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(LoadingView), findsOneWidget);
+      expect(find.text('Choose an item'), findsNothing);
+
+      inventory.controller.add(const [
+        InventoryItem(
+          id: 'downy',
+          name: 'Downy',
+          category: InventoryCategory.softener,
+          quantity: 40,
+          reorderLevel: 10,
+          unitPrice: 10,
+        ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoadingView), findsNothing);
+      expect(find.text('Choose an item'), findsOneWidget);
+    });
+
+    testWidgets('restock route extra preselects the item', (tester) async {
+      usePhoneSurface(tester);
+      final db = FakeFirebaseFirestore();
+      await seedInventory(db);
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: TextButton(
+                onPressed: () =>
+                    context.push('/staff/inventory/restock', extra: 'downy'),
+                child: const Text('Open restock'),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/staff/inventory/restock',
+            builder: (context, state) => const RestockScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AuthProvider>.value(value: mockAuth(admin: true)),
+            ChangeNotifierProvider<SettingsProvider>.value(
+              value: mockSettings(),
+            ),
+            Provider<InventoryService>.value(
+              value: InventoryService(firestore: db),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: buildAppTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open restock'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Downy (40 packs)'), findsOneWidget);
+      expect(find.text('Current stock'), findsOneWidget);
+      expect(find.text('New stock'), findsOneWidget);
     });
   });
 }
